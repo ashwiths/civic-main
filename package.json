@@ -6,7 +6,9 @@
     "backend": "npm --prefix backend start",
     "backend:dev": "npm --prefix backend run dev",
     "frontend": "npm --prefix frontend run dev",
-    "build:frontend": "npm --prefix frontend run build"
+    "build:frontend": "npm --prefix frontend run build",
+    "tauri": "npm --prefix frontend run tauri",
+    "tauri:build": "npm --prefix frontend run tauri build"
   },
   "dependencies": {
     "framer-motion": "^12.42.2"
