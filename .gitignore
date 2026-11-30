@@ -1,0 +1,7 @@
+/image copy.png
+/image.png
+/keys
+/node_modules
+.env
+.env.*
+*.env
