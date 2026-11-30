@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import React, { useEffect, useRef } from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { CivicProvider, useCivic } from './context/CivicContext';
 import Layout from './components/Layout';
 import Landing from './pages/Landing';
@@ -11,6 +11,26 @@ import ChatRooms from './pages/ChatRooms';
 import StrikeRooms from './pages/StrikeRooms';
 import MyAccount from './pages/MyAccount';
 import { RedirectToSignIn, SignedIn, SignedOut } from '@clerk/clerk-react';
+import { registerHardwareBackButton } from './lib/native';
+
+function HardwareBackHandler() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const locationRef = useRef(location);
+
+  useEffect(() => {
+    locationRef.current = location;
+  }, [location]);
+
+  useEffect(() => {
+    const unregister = registerHardwareBackButton(navigate, locationRef);
+    return () => {
+      if (typeof unregister === 'function') unregister();
+    };
+  }, [navigate]);
+
+  return null;
+}
 
 function ProtectedRoute({ children }) {
   const { loadingProfile } = useCivic();
@@ -39,6 +59,7 @@ function ProtectedRoute({ children }) {
 export default function App() {
   return (
     <Router>
+      <HardwareBackHandler />
       <CivicProvider>
         <Layout>
           <Routes>

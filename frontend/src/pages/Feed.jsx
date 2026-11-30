@@ -14,6 +14,7 @@ import toast from 'react-hot-toast';
 import SeverityBadge from '../components/SeverityBadge';
 import EscalationBar from '../components/EscalationBar';
 import StaggerContainer, { StaggerItem } from '../components/StaggerContainer';
+import { copyToClipboard } from '../lib/native';
 
 const CATEGORIES = [
   { value: '', label: 'All Issues', emoji: '🌐' },
@@ -218,8 +219,8 @@ export default function Feed() {
     }
   };
 
-  const copyLink = (id) => {
-    navigator.clipboard.writeText(`${window.location.origin}/posts/${id}`);
+  const copyLink = async (id) => {
+    await copyToClipboard(`${window.location.origin}/posts/${id}`);
     toast.success('Link copied!');
   };
 

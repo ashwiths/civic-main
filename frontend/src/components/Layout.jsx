@@ -84,7 +84,7 @@ export default function Layout({ children }) {
       <div className={`flex-1 flex flex-col min-h-screen ${
         location.pathname === '/' 
           ? '' 
-          : `lg:pl-[64px] ${hideMobileBottomNav ? 'pb-0' : 'pb-[60px] lg:pb-0'}`
+          : `lg:pl-[64px] ${hideMobileBottomNav ? 'pb-[env(safe-area-inset-bottom,0px)]' : 'pb-[calc(60px+env(safe-area-inset-bottom,0px))] lg:pb-0'}`
       } relative z-10`}>
         
         {/* Main page content */}
@@ -92,10 +92,10 @@ export default function Layout({ children }) {
           id="main-content"
           className={`flex-1 relative w-full ${
             location.pathname === '/' 
-              ? 'max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-12' 
+              ? 'max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-12' 
               : location.pathname === '/chat' || location.pathname === '/strikes'
-                ? 'max-w-none px-0 pt-14 lg:pt-0 pb-0'
-                : 'max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 lg:pt-10 pb-12'
+                ? 'max-w-none px-0 pt-[calc(3.5rem+env(safe-area-inset-top,0px))] lg:pt-0 pb-[env(safe-area-inset-bottom,0px)]'
+                : 'max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-[calc(5rem+env(safe-area-inset-top,0px))] lg:pt-10 pb-12'
           }`}
         >
           {loadingProfile && isSignedIn ? (

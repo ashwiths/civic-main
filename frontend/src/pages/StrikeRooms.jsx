@@ -12,6 +12,7 @@ import {
   TrendingUp, BookOpen, Navigation2
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { copyToClipboard, nativeConfirm } from '../lib/native';
 
 function renderMarkdownText(text = '') {
   const blocks = String(text).split('\n\n').filter(Boolean);
@@ -571,7 +572,7 @@ export default function StrikeRooms() {
   };
 
   const handleDeleteStrikeRoom = async () => {
-    if (!window.confirm('Are you sure you want to permanently delete/disband this strike protest room? This action cannot be undone.')) return;
+    if (!await nativeConfirm('Are you sure you want to permanently delete/disband this strike protest room? This action cannot be undone.')) return;
     try {
       await api.delete(`/rooms/${activeRoom._id}`);
       toast.success('Protest room deleted successfully.');
@@ -676,9 +677,9 @@ export default function StrikeRooms() {
     }
   };
 
-  const handleCopyToClipboard = () => {
+  const handleCopyToClipboard = async () => {
     if (!generatedDoc) return;
-    navigator.clipboard.writeText(generatedDoc);
+    await copyToClipboard(generatedDoc);
     toast.success('Copied to clipboard!');
   };
 
@@ -698,6 +699,10 @@ export default function StrikeRooms() {
     if (!generatedDoc || !linkedPost) return;
 
     const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      window.print();
+      return;
+    }
     const contactsText = linkedPost.attachedContacts && linkedPost.attachedContacts.length > 0
       ? linkedPost.attachedContacts.map(c => `
         <div style="margin-bottom: 5px; font-size: 13px;">

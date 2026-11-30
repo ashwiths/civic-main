@@ -263,7 +263,7 @@ export default function Navbar({ role }) {
       </aside>
 
       {/* ═══════════════════════════════════════ MOBILE TOP HEADER ═══════════════════════════════════════ */}
-      <header className="flex lg:hidden fixed top-0 left-0 right-0 h-14 bg-[var(--bg-surface)]/90
+      <header className="mobile-top-header flex lg:hidden fixed top-0 left-0 right-0 bg-[var(--bg-surface)]/90
                          border-b border-[var(--border-subtle)] items-center justify-between px-4 z-40 backdrop-blur-xl">
         <Link to="/" className="flex items-center gap-2 no-underline">
           <div

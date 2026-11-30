@@ -209,6 +209,8 @@ html[data-big-cursor="true"] * {
 
   html {
     scroll-behavior: smooth;
+    overscroll-behavior: none;
+    overscroll-behavior-y: none;
   }
 
   body {
@@ -218,8 +220,13 @@ html[data-big-cursor="true"] * {
     font-size: 14px;
     line-height: 1.6;
     overflow-x: hidden;
+    overscroll-behavior: none;
+    overscroll-behavior-y: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
   }
 
   body::before {
@@ -2148,11 +2155,17 @@ html[data-theme='dark'] .glass-card,
   padding: 16px;
 }
 
+/* Mobile top navigation header */
+.mobile-top-header {
+  height: calc(56px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
 /* Mobile bottom navigation bar */
 .mobile-bottom-nav {
   background: var(--bg-surface);
   border-top: 1px solid var(--border-subtle);
-  height: 60px;
+  height: calc(60px + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -2162,6 +2175,9 @@ html[data-theme='dark'] .glass-card,
 .mobile-nav-item {
   color: var(--text-muted);
   transition: color 0.15s ease;
+  min-height: 48px;
+  min-width: 48px;
+  touch-action: manipulation;
 }
 
 /* Chat message bubbles */

@@ -7,8 +7,14 @@
     "backend:dev": "npm --prefix backend run dev",
     "frontend": "npm --prefix frontend run dev",
     "build:frontend": "npm --prefix frontend run build",
-    "tauri": "npm --prefix frontend run tauri",
-    "tauri:build": "npm --prefix frontend run tauri build"
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "tauri:android": "tauri android dev",
+    "tauri:android:build": "tauri android build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0"
   },
   "dependencies": {
     "framer-motion": "^12.42.2"

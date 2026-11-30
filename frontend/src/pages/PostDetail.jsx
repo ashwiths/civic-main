@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
+import { copyToClipboard, openExternalUrl, nativeConfirm } from '../lib/native';
 
 function highlightPlaceholders(text) {
   if (typeof text !== 'string') return text;
@@ -192,9 +193,9 @@ export default function PostDetail() {
     setIsEditingDoc(false);
   };
 
-  const handleCopyDoc = () => {
+  const handleCopyDoc = async () => {
     if (!generatedDoc) return;
-    navigator.clipboard.writeText(generatedDoc);
+    await copyToClipboard(generatedDoc);
     setCopiedDoc(true);
     toast.success('Legal document draft copied to clipboard!');
     setTimeout(() => setCopiedDoc(false), 2000);
@@ -298,16 +299,16 @@ export default function PostDetail() {
     return () => clearInterval(interval);
   }, []);
 
-  const handleShare = (platform) => {
+  const handleShare = async (platform) => {
     const postUrl = window.location.href;
     const shareText = `Alert! Check out this civic issue on CivicTN: "${post?.title}" at ${post?.address || post?.district}. Let's coordinate and get it resolved!`;
     
     if (platform === 'whatsapp') {
-      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + ' ' + postUrl)}`, '_blank');
+      await openExternalUrl(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + ' ' + postUrl)}`);
     } else if (platform === 'twitter') {
-      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(postUrl)}`, '_blank');
+      await openExternalUrl(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(postUrl)}`);
     } else {
-      navigator.clipboard.writeText(postUrl);
+      await copyToClipboard(postUrl);
       toast.success('Post link copied to clipboard!');
       setShowShareTooltip(true);
       setTimeout(() => setShowShareTooltip(false), 2500);
@@ -415,7 +416,7 @@ export default function PostDetail() {
   };
 
   const handleCampaignCancel = async () => {
-    if (!window.confirm('Are you sure you want to cancel this campaign?')) return;
+    if (!await nativeConfirm('Are you sure you want to cancel this campaign?')) return;
     try {
       const res = await api.post(`/posts/${id}/campaign/cancel`);
       setCampaign(res.data.campaign);
@@ -660,7 +661,7 @@ export default function PostDetail() {
   };
 
   const handleDeletePost = async () => {
-    if (!window.confirm('Are you sure you want to permanently delete this report? This action cannot be undone.')) return;
+    if (!await nativeConfirm('Are you sure you want to permanently delete this report? This action cannot be undone.')) return;
     try {
       await api.delete(`/posts/${id}`);
       toast.success('Report deleted successfully.');
@@ -1811,6 +1812,10 @@ export default function PostDetail() {
                                 href={waUrl} 
                                 target="_blank" 
                                 rel="noopener noreferrer" 
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  openExternalUrl(waUrl);
+                                }}
                                 className="flex items-center gap-1 text-[9px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 px-2 py-0.5 rounded-lg transition-all cursor-pointer font-bold uppercase tracking-wider select-none shrink-0"
                               >
                                 WhatsApp DM
@@ -1825,7 +1830,16 @@ export default function PostDetail() {
                           </a>
                         )}
                         {c.portalUrl && (
-                          <a href={c.portalUrl} target="_blank" rel="noopener noreferrer" className="flex items-center space-x-1.5 text-[var(--teal-500)] hover:text-[var(--teal-600)] transition-colors">
+                          <a 
+                            href={c.portalUrl} 
+                            target="_blank" 
+                            rel="noopener noreferrer" 
+                            onClick={(e) => {
+                              e.preventDefault();
+                              openExternalUrl(c.portalUrl);
+                            }}
+                            className="flex items-center space-x-1.5 text-[var(--teal-500)] hover:text-[var(--teal-600)] transition-colors"
+                          >
                             <Globe size={12} className="shrink-0" />
                             <span>Official Website</span>
                           </a>

@@ -12,6 +12,7 @@ import { useCivic } from '../context/CivicContext';
 import RevealOnScroll from '../components/RevealOnScroll';
 import StaggerContainer, { StaggerItem } from '../components/StaggerContainer';
 import AnimatedCard from '../components/AnimatedCard';
+import { openExternalUrl } from '../lib/native';
 
 const FEATURES = [
   {
@@ -446,6 +447,10 @@ export default function Landing() {
                         href={news.url}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          openExternalUrl(news.url);
+                        }}
                         key={idx}
                         className="bg-white dark:bg-zinc-900 border border-slate-200/60 dark:border-zinc-800/60 p-4 rounded-2xl hover:scale-[1.01] hover:border-[var(--teal-500)] transition-all duration-300 flex gap-4"
                       >
@@ -553,6 +558,10 @@ export default function Landing() {
                   href={news.url}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openExternalUrl(news.url);
+                  }}
                   key={idx}
                   className="bg-white dark:bg-zinc-900 border border-slate-200/60 dark:border-zinc-800/60 p-4 rounded-2xl hover:scale-[1.01] hover:border-[var(--teal-500)] transition-all duration-300 flex gap-4"
                 >
