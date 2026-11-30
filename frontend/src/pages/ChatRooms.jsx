@@ -775,28 +775,28 @@ export default function ChatRooms() {
       {/* ── CREATE ROOM MODAL ── */}
       <AnimatePresence>
         {showCreateModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.92, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: 16 }}
               transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-              className="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-2xl max-w-md w-full overflow-hidden shadow-2xl"
+              className="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl"
             >
               {/* Modal Header */}
-              <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)]">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-subtle)] shrink-0">
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 rounded-lg bg-[var(--teal-glow)] border border-[var(--teal-500)]/20 flex items-center justify-center">
                     <Hash size={13} className="text-[var(--teal-500)]" />
                   </div>
                   <h3 className="font-display font-black text-sm text-[var(--text-primary)]">Create Channel</h3>
                 </div>
-                <button onClick={() => setShowCreateModal(false)} className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer transition-colors">
+                <button onClick={() => setShowCreateModal(false)} className="p-1.5 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer transition-colors">
                   <X size={16} />
                 </button>
               </div>
 
-              <form onSubmit={handleCreateRoom} className="p-5 space-y-4">
+              <form onSubmit={handleCreateRoom} className="p-4 sm:p-5 space-y-4 overflow-y-auto">
                 <div>
                   <label className="block text-[10px] text-[var(--text-muted)] font-black uppercase tracking-wider mb-1.5">Channel Name *</label>
                   <input

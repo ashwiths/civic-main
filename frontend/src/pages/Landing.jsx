@@ -184,13 +184,13 @@ export default function Landing() {
   }, []);
 
   return (
-    <div className="max-w-5xl mx-auto px-4 pb-16 space-y-12">
+    <div className="max-w-5xl mx-auto px-3 sm:px-4 pb-16 space-y-8 sm:space-y-12">
       
       {/* Lightweight Landing Brand Header (No App Nav Links) */}
-      <header className="w-full py-4.5 flex items-center justify-between border-b border-slate-100 dark:border-zinc-800/80 mb-4 no-print">
+      <header className="w-full py-4 flex items-center justify-between border-b border-slate-100 dark:border-zinc-800/80 mb-4 no-print flex-wrap gap-3">
         <div className="flex items-center gap-3">
           <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center shadow-md shadow-indigo-500/10"
+            className="w-9 h-9 rounded-xl flex items-center justify-center shadow-md shadow-indigo-500/10 shrink-0"
             style={{ background: 'linear-gradient(135deg, var(--teal-500), var(--teal-600))' }}
           >
             <span className="text-white text-sm font-black">C</span>
@@ -205,11 +205,11 @@ export default function Landing() {
           </div>
         </div>
         
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
           <SignedIn>
             <Link
               to="/feed"
-              className="text-xs font-bold text-white px-4 py-2.5 rounded-xl transition-all shadow-md hover:opacity-90 no-underline"
+              className="text-xs font-bold text-white px-4 py-2 min-h-[44px] inline-flex items-center justify-center rounded-xl transition-all shadow-md hover:opacity-90 no-underline"
               style={{ background: 'linear-gradient(135deg, var(--teal-500), var(--teal-600))' }}
             >
               Enter App Dashboard
@@ -217,13 +217,13 @@ export default function Landing() {
           </SignedIn>
           <SignedOut>
             <SignInButton mode="modal">
-              <button className="text-xs font-bold text-slate-700 dark:text-zinc-300 hover:text-[var(--teal-500)] dark:hover:text-white transition-colors cursor-pointer px-4.5 py-2.5 rounded-xl border border-slate-200/60 dark:border-zinc-800 bg-white dark:bg-zinc-900/40">
+              <button className="text-xs font-bold text-slate-700 dark:text-zinc-300 hover:text-[var(--teal-500)] dark:hover:text-white transition-colors cursor-pointer px-4 py-2 min-h-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200/60 dark:border-zinc-800 bg-white dark:bg-zinc-900/40">
                 Sign In
               </button>
             </SignInButton>
             <SignInButton mode="modal">
               <button
-                className="text-xs font-bold text-white px-4.5 py-2.5 rounded-xl shadow-teal cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all"
+                className="text-xs font-bold text-white px-4 py-2 min-h-[44px] inline-flex items-center justify-center rounded-xl shadow-teal cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all"
                 style={{ background: 'linear-gradient(135deg, var(--teal-500), var(--teal-600))' }}
               >
                 Onboard Now
@@ -278,22 +278,22 @@ export default function Landing() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.4 }}
-            className="flex flex-wrap gap-3.5"
+            className="flex flex-col sm:flex-row flex-wrap gap-3 w-full"
           >
             <SignedIn>
-              <Link to="/feed" className="btn btn-primary px-6 py-3 text-sm rounded-xl font-bold flex items-center gap-2 shadow-teal">
+              <Link to="/feed" className="btn btn-primary px-6 py-3 text-sm rounded-xl font-bold flex items-center justify-center gap-2 shadow-teal w-full sm:w-auto">
                 Enter Social Feed <ArrowRight size={15} />
               </Link>
             </SignedIn>
             <SignedOut>
               <SignInButton mode="modal">
-                <button className="btn btn-primary px-6 py-3 text-sm rounded-xl font-bold flex items-center gap-2 shadow-teal cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all">
+                <button className="btn btn-primary px-6 py-3 text-sm rounded-xl font-bold flex items-center justify-center gap-2 shadow-teal cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all w-full sm:w-auto">
                   Onboard & Get Started <ArrowRight size={15} />
                 </button>
               </SignInButton>
             </SignedOut>
 
-            <Link to="/map" className="btn btn-secondary px-6 py-3 text-sm rounded-xl font-bold flex items-center gap-2 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-200">
+            <Link to="/map" className="btn btn-secondary px-6 py-3 text-sm rounded-xl font-bold flex items-center justify-center gap-2 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-200 w-full sm:w-auto">
               <MapPin size={15} className="text-[var(--teal-500)]" />
               Geographic Map
             </Link>
@@ -390,9 +390,9 @@ export default function Landing() {
       {/* ────────────────────────────────────────────────────────── */}
       {locationStatus === 'success' && district ? (
         <RevealOnScroll className="space-y-6">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-200/60 dark:border-zinc-800/60">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/60 dark:border-zinc-800/60">
             <div>
-              <h2 className="font-display text-2xl font-black text-[var(--text-primary)]">
+              <h2 className="font-display text-xl sm:text-2xl font-black text-[var(--text-primary)]">
                 Regional Hub: {district}
               </h2>
               <p className="text-xs text-[var(--text-secondary)] mt-1">
@@ -401,7 +401,7 @@ export default function Landing() {
             </div>
             
             {/* Quick tabs bar */}
-            <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-zinc-800/50 p-1 rounded-xl">
+            <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-zinc-800/50 p-1 rounded-xl self-start sm:self-auto overflow-x-auto max-w-full">
               {[
                 { id: 'news', label: 'News Updates', icon: Newspaper },
                 { id: 'gov', label: 'Gov Projects', icon: Building2 },
@@ -411,7 +411,7 @@ export default function Landing() {
                   <button
                     key={t.id}
                     onClick={() => setActiveTab(t.id)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    className={`flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                       activeTab === t.id
                         ? 'bg-white dark:bg-zinc-900 text-[var(--teal-500)] shadow-sm'
                         : 'text-slate-500 hover:text-slate-900 dark:hover:text-zinc-100'

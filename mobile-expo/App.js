@@ -1,0 +1,398 @@
+import React, { useRef, useState, useEffect } from 'react';
+import {
+  StyleSheet,
+  View,
+  Text,
+  ActivityIndicator,
+  BackHandler,
+  Linking,
+  Platform,
+  TouchableOpacity,
+} from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+
+/**
+ * Configure your Web App URL:
+ * - Web preview / local dev: points to local Vite server
+ * - Mobile native: points to local server IP or production URL
+ */
+const LOCAL_VITE_URL = 'http://localhost:5173';
+const WEB_APP_URL = process.env.EXPO_PUBLIC_WEB_URL || LOCAL_VITE_URL;
+
+// Viewport Breakpoints for Web Preview Testing
+const VIEWPORT_BREAKPOINTS = [
+  { id: '360', width: 360, label: '360px (Compact Android)' },
+  { id: '390', width: 390, label: '390px (Standard)' },
+  { id: '412', width: 412, label: '412px (Pixel/Samsung)' },
+];
+
+// Web Preview: Centered Mobile Phone Frame Component
+function WebMobilePreview() {
+  const [key, setKey] = useState(0);
+  const [activeWidth, setActiveWidth] = useState(390);
+
+  const handleReload = () => {
+    setKey((prev) => prev + 1);
+  };
+
+  return (
+    <View style={webStyles.pageBackground}>
+      {/* Top Banner / Toolbar */}
+      <View style={webStyles.toolbar}>
+        <View style={webStyles.titleRow}>
+          <Text style={webStyles.badge}>MOBILE PREVIEW</Text>
+          <Text style={webStyles.title}>CivicTN Mobile App</Text>
+        </View>
+        <View style={webStyles.actionsRow}>
+          <View style={webStyles.statusPill}>
+            <View style={webStyles.statusDot} />
+            <Text style={webStyles.statusText}>Vite: {LOCAL_VITE_URL}</Text>
+          </View>
+          <TouchableOpacity style={webStyles.reloadButton} onPress={handleReload}>
+            <Text style={webStyles.reloadButtonText}>↻ Reload</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Breakpoint Switcher Toolbar */}
+      <View style={webStyles.viewportSwitcherContainer}>
+        <View style={webStyles.breakpointToolbar}>
+          {VIEWPORT_BREAKPOINTS.map((vp) => {
+            const isActive = activeWidth === vp.width;
+            return (
+              <TouchableOpacity
+                key={vp.width}
+                style={[webStyles.breakpointBtn, isActive && webStyles.breakpointBtnActive]}
+                onPress={() => setActiveWidth(vp.width)}
+                activeOpacity={0.8}
+              >
+                <Text style={[webStyles.breakpointBtnText, isActive && webStyles.breakpointBtnTextActive]}>
+                  {vp.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+
+      {/* Centered Mobile Phone Frame */}
+      <View style={[webStyles.phoneContainer, { maxWidth: activeWidth + 20 }]}>
+        {/* Device Outer Chassis */}
+        <View style={[webStyles.phoneBezel, { width: activeWidth + 20 }]}>
+          {/* Top Dynamic Island / Speaker Pill */}
+          <View style={webStyles.phoneSpeaker}>
+            <View style={webStyles.cameraLens} />
+          </View>
+
+          {/* Screen Content: iframe rendering the React web app */}
+          <iframe
+            key={`${key}-${activeWidth}`}
+            src={LOCAL_VITE_URL}
+            title="CivicTN Mobile App"
+            style={{
+              width: '100%',
+              height: '100%',
+              border: 'none',
+              backgroundColor: '#090d16',
+            }}
+          />
+
+          {/* Bottom Home Indicator Bar */}
+          <View style={webStyles.homeIndicatorContainer} pointerEvents="none">
+            <View style={webStyles.homeIndicator} />
+          </View>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+// Native Mobile (Android / iOS) WebView Component
+function NativeMobileApp() {
+  const { WebView } = require('react-native-webview');
+  const webViewRef = useRef(null);
+  const [canGoBack, setCanGoBack] = useState(false);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+
+    const onBackPress = () => {
+      if (canGoBack && webViewRef.current) {
+        webViewRef.current.goBack();
+        return true;
+      }
+      return false;
+    };
+
+    const backHandlerSubscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      onBackPress
+    );
+
+    return () => backHandlerSubscription.remove();
+  }, [canGoBack]);
+
+  const handleShouldStartLoadWithRequest = (request) => {
+    const { url } = request;
+    if (!url) return true;
+
+    if (
+      url.startsWith('tel:') ||
+      url.startsWith('mailto:') ||
+      url.startsWith('sms:') ||
+      url.startsWith('whatsapp:')
+    ) {
+      Linking.openURL(url).catch((err) =>
+        console.warn('Could not open custom scheme URL:', err)
+      );
+      return false;
+    }
+
+    try {
+      const targetUrlObj = new URL(url);
+      const baseUrlObj = new URL(WEB_APP_URL);
+
+      const isSameHost =
+        targetUrlObj.hostname === baseUrlObj.hostname ||
+        targetUrlObj.hostname === 'localhost' ||
+        targetUrlObj.hostname === '10.0.2.2';
+
+      const isClerkAuth =
+        targetUrlObj.hostname.includes('clerk.accounts.dev') ||
+        targetUrlObj.hostname.includes('clerk.com');
+
+      if (!isSameHost && !isClerkAuth) {
+        Linking.openURL(url).catch((err) =>
+          console.warn('Failed to open external link in system browser:', err)
+        );
+        return false;
+      }
+    } catch {
+      return true;
+    }
+
+    return true;
+  };
+
+  return (
+    <SafeAreaView style={nativeStyles.container} edges={['top', 'bottom', 'left', 'right']}>
+      <StatusBar style="light" backgroundColor="#090d16" />
+      <WebView
+        ref={webViewRef}
+        source={{ uri: WEB_APP_URL }}
+        style={nativeStyles.webview}
+        javaScriptEnabled={true}
+        domStorageEnabled={true}
+        startInLoadingState={true}
+        allowsBackForwardNavigationGestures={true}
+        pullToRefreshEnabled={false}
+        overScrollMode="never"
+        geolocationEnabled={true}
+        mixedContentMode="compatibility"
+        renderLoading={() => (
+          <View style={nativeStyles.loaderContainer}>
+            <ActivityIndicator size="large" color="#6366f1" />
+          </View>
+        )}
+        onNavigationStateChange={(navState) => {
+          setCanGoBack(navState.canGoBack);
+        }}
+        onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
+      />
+    </SafeAreaView>
+  );
+}
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      {Platform.OS === 'web' ? <WebMobilePreview /> : <NativeMobileApp />}
+    </SafeAreaProvider>
+  );
+}
+
+const webStyles = StyleSheet.create({
+  pageBackground: {
+    flex: 1,
+    minHeight: '100vh',
+    backgroundColor: '#030712',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingVertical: 16,
+  },
+  toolbar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: '100%',
+    maxWidth: 440,
+    paddingHorizontal: 16,
+    marginBottom: 14,
+  },
+  titleRow: {
+    flexDirection: 'column',
+  },
+  badge: {
+    fontSize: 9,
+    fontWeight: '800',
+    color: '#818cf8',
+    letterSpacing: 1.2,
+    marginBottom: 2,
+  },
+  title: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#f8fafc',
+  },
+  actionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  statusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#111827',
+    borderWidth: 1,
+    borderColor: '#1f2937',
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  statusDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#22c55e',
+    marginRight: 6,
+  },
+  statusText: {
+    fontSize: 11,
+    color: '#94a3b8',
+    fontWeight: '500',
+  },
+  reloadButton: {
+    backgroundColor: '#6366f1',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  reloadButtonText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  viewportSwitcherContainer: {
+    width: '100%',
+    maxWidth: 480,
+    paddingHorizontal: 16,
+    marginBottom: 16,
+    alignItems: 'center',
+  },
+  breakpointToolbar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#111827',
+    borderWidth: 1,
+    borderColor: '#1f2937',
+    borderRadius: 12,
+    padding: 3,
+    gap: 4,
+    maxWidth: '100%',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+  },
+  breakpointBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: 'transparent',
+  },
+  breakpointBtnActive: {
+    backgroundColor: '#6366f1',
+    shadowColor: '#6366f1',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.35,
+    shadowRadius: 4,
+  },
+  breakpointBtnText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#94a3b8',
+  },
+  breakpointBtnTextActive: {
+    color: '#ffffff',
+    fontWeight: '700',
+  },
+  phoneContainer: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 430,
+    height: 'calc(100vh - 80px)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  phoneBezel: {
+    width: '100%',
+    height: '100%',
+    backgroundColor: '#090d16',
+    borderRadius: 48,
+    borderWidth: 10,
+    borderColor: '#1f2937',
+    overflow: 'hidden',
+    position: 'relative',
+    boxShadow: '0 25px 60px -15px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.08)',
+  },
+  phoneSpeaker: {
+    position: 'absolute',
+    top: 10,
+    alignSelf: 'center',
+    width: 96,
+    height: 22,
+    backgroundColor: '#111827',
+    borderRadius: 14,
+    zIndex: 9999,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cameraLens: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#030712',
+    borderWidth: 1,
+    borderColor: '#374151',
+  },
+  homeIndicatorContainer: {
+    position: 'absolute',
+    bottom: 6,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+    zIndex: 9999,
+  },
+  homeIndicator: {
+    width: 120,
+    height: 4,
+    backgroundColor: 'rgba(255,255,255,0.4)',
+    borderRadius: 2,
+  },
+});
+
+const nativeStyles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#090d16',
+  },
+  webview: {
+    flex: 1,
+    backgroundColor: '#090d16',
+  },
+  loaderContainer: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: '#090d16',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

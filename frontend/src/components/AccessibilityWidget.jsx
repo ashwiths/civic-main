@@ -106,16 +106,16 @@ export default function AccessibilityWidget() {
       {/* Drawer Container */}
       <div
         ref={drawerRef}
-        className="w-full sm:w-[400px] h-full bg-[var(--bg-elevated)] border-l border-[var(--border-default)] shadow-2xl flex flex-col animate-slideInRight"
+        className="w-full sm:w-[400px] max-w-full h-full bg-[var(--bg-elevated)] border-l border-[var(--border-default)] shadow-2xl flex flex-col animate-slideInRight"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-label="Accessibility settings panel"
         aria-modal="true"
       >
         {/* Drawer Header */}
-        <div className="p-5 border-b border-[var(--border-subtle)] flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-[var(--border-subtle)] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[var(--teal-glow)] flex items-center justify-center text-[var(--teal-500)]">
+            <div className="w-8 h-8 rounded-lg bg-[var(--teal-glow)] flex items-center justify-center text-[var(--teal-500)] shrink-0">
               <Accessibility size={20} />
             </div>
             <div className="flex flex-col">
@@ -128,10 +128,10 @@ export default function AccessibilityWidget() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={resetSettings}
-              className="flex items-center gap-1.5 py-1.5 px-3 rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-overlay)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-bold transition-all cursor-pointer"
+              className="flex items-center justify-center gap-1.5 py-2 px-3 min-h-[44px] rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-overlay)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-bold transition-all cursor-pointer"
               title="Reset all accessibility settings to default"
               aria-label="Reset accessibility options"
             >
@@ -140,7 +140,7 @@ export default function AccessibilityWidget() {
             </button>
             <button
               onClick={() => setIsWidgetOpen(false)}
-              className="p-1.5 rounded-lg border-none bg-none text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] cursor-pointer transition-colors"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center p-2 rounded-lg border-none bg-none text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-overlay)] cursor-pointer transition-colors"
               aria-label="Close accessibility panel"
             >
               <X size={18} />
@@ -157,7 +157,7 @@ export default function AccessibilityWidget() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex-1 py-3 px-1 flex flex-col items-center gap-1 border-b-2 font-bold text-[10px] sm:text-[11px] tracking-tight transition-all cursor-pointer border-none bg-none ${
+                className={`flex-1 min-h-[48px] py-2 px-1 flex flex-col items-center justify-center gap-1 border-b-2 font-bold text-[10px] sm:text-[11px] tracking-tight transition-all cursor-pointer border-none bg-none ${
                   active
                     ? 'border-[var(--teal-500)] text-[var(--teal-400)] bg-[var(--bg-elevated)]'
                     : 'border-transparent text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]/40'

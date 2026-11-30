@@ -31,15 +31,15 @@ export default function Layout({ children }) {
   }, [readingGuide, readingMask]);
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-[var(--bg-base)] text-[var(--text-primary)] transition-colors duration-200">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col lg:flex-row bg-[var(--bg-base)] text-[var(--text-primary)] transition-colors duration-200">
 
       {/* Multi-layered ambient gradient orbs */}
-      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden max-w-full" aria-hidden="true">
         {/* Primary top-left brand orb */}
-        <div className="absolute -top-32 -left-24 w-[600px] h-[600px] rounded-full opacity-40 dark:opacity-20"
+        <div className="absolute -top-32 -left-24 w-[280px] sm:w-[600px] h-[280px] sm:h-[600px] rounded-full opacity-40 dark:opacity-20"
           style={{ background: 'radial-gradient(circle, var(--teal-500) 0%, transparent 68%)' }} />
         {/* Secondary bottom-right accent orb */}
-        <div className="absolute top-1/2 -right-40 w-[500px] h-[500px] rounded-full opacity-30 dark:opacity-10"
+        <div className="absolute top-1/2 right-0 w-[200px] sm:w-[500px] h-[200px] sm:h-[500px] rounded-full opacity-30 dark:opacity-10 pointer-events-none"
           style={{ background: 'radial-gradient(circle, var(--teal-400) 0%, transparent 70%)' }} />
       </div>
 
@@ -81,7 +81,7 @@ export default function Layout({ children }) {
       {location.pathname !== '/' && <Navbar role={isSignedIn ? role : null} />}
 
       {/* Main Content Layout Container */}
-      <div className={`flex-1 flex flex-col min-h-screen ${
+      <div className={`flex-1 flex flex-col min-h-screen w-full max-w-full overflow-x-hidden ${
         location.pathname === '/' 
           ? '' 
           : `lg:pl-[64px] ${hideMobileBottomNav ? 'pb-[env(safe-area-inset-bottom,0px)]' : 'pb-[calc(60px+env(safe-area-inset-bottom,0px))] lg:pb-0'}`
@@ -90,12 +90,12 @@ export default function Layout({ children }) {
         {/* Main page content */}
         <main
           id="main-content"
-          className={`flex-1 relative w-full ${
+          className={`flex-1 relative w-full max-w-full ${
             location.pathname === '/' 
-              ? 'max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-12' 
+              ? 'max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-12' 
               : location.pathname === '/chat' || location.pathname === '/strikes'
                 ? 'max-w-none px-0 pt-[calc(3.5rem+env(safe-area-inset-top,0px))] lg:pt-0 pb-[env(safe-area-inset-bottom,0px)]'
-                : 'max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-[calc(5rem+env(safe-area-inset-top,0px))] lg:pt-10 pb-12'
+                : 'max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 pt-[calc(5rem+env(safe-area-inset-top,0px))] lg:pt-10 pb-12'
           }`}
         >
           {loadingProfile && isSignedIn ? (

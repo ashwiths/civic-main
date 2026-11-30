@@ -1559,35 +1559,35 @@ export default function StrikeRooms() {
       </div>
       {/* ── LEGAL PETITION GENERATOR MODAL ── */}
       {showDocModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto" style={{ zIndex: 9999 }}>
-          <div className="glass-panel p-6 rounded-2xl max-w-3xl w-full space-y-4 animate-scaleIn my-8 max-h-[95vh] overflow-y-auto flex flex-col shadow-2xl border border-emerald-500/20">
+        <div className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto" style={{ zIndex: 9999 }}>
+          <div className="glass-panel p-4 sm:p-6 rounded-2xl max-w-3xl w-full space-y-4 animate-scaleIn my-4 sm:my-8 max-h-[90vh] overflow-y-auto flex flex-col shadow-2xl border border-emerald-500/20">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3 flex-shrink-0">
               <div className="flex items-center space-x-2">
-                <Gavel size={18} className="text-emerald-400" />
+                <Gavel size={18} className="text-emerald-400 shrink-0" />
                 <h3 className="font-display font-extrabold text-sm sm:text-base text-[var(--teal-500)]">
                   Prepare Legal Grievance Petition Wizard
                 </h3>
               </div>
-              <button onClick={resetDocState} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+              <button onClick={resetDocState} className="p-1 min-w-[36px] min-h-[36px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0">
                 <X size={18} />
               </button>
             </div>
 
             {/* Wizard Steps Header (if not generated yet) */}
             {!generatedDoc && (
-              <div className="flex items-center justify-center space-x-4 border-b border-gray-900 pb-3 flex-shrink-0 text-[10px] font-extrabold uppercase tracking-wider select-none">
-                <div className={`flex items-center space-x-1.5 ${docStep === 1 ? 'text-emerald-400 animate-pulse' : 'text-[var(--text-muted)]'}`}>
+              <div className="flex items-center justify-between sm:justify-center gap-2 sm:gap-4 border-b border-gray-900 pb-3 flex-shrink-0 text-[10px] font-extrabold uppercase tracking-wider select-none overflow-x-auto">
+                <div className={`flex items-center space-x-1.5 shrink-0 ${docStep === 1 ? 'text-emerald-400 animate-pulse' : 'text-[var(--text-muted)]'}`}>
                   <span className={`w-5 h-5 rounded-full flex items-center justify-center border text-[9px] ${docStep === 1 ? 'border-emerald-400 bg-emerald-500/10' : 'border-[var(--border-default)]'}`}>1</span>
                   <span>Type & Acts</span>
                 </div>
-                <div className="w-8 h-[1px] bg-gray-800" />
-                <div className={`flex items-center space-x-1.5 ${docStep === 2 ? 'text-emerald-400 animate-pulse' : 'text-[var(--text-muted)]'}`}>
+                <div className="w-6 sm:w-8 h-[1px] bg-gray-800 shrink-0" />
+                <div className={`flex items-center space-x-1.5 shrink-0 ${docStep === 2 ? 'text-emerald-400 animate-pulse' : 'text-[var(--text-muted)]'}`}>
                   <span className={`w-5 h-5 rounded-full flex items-center justify-center border text-[9px] ${docStep === 2 ? 'border-emerald-400 bg-emerald-500/10' : 'border-[var(--border-default)]'}`}>2</span>
                   <span>Credentials</span>
                 </div>
-                <div className="w-8 h-[1px] bg-gray-800" />
-                <div className={`flex items-center space-x-1.5 ${docStep === 3 ? 'text-emerald-400 animate-pulse' : 'text-[var(--text-muted)]'}`}>
+                <div className="w-6 sm:w-8 h-[1px] bg-gray-800 shrink-0" />
+                <div className={`flex items-center space-x-1.5 shrink-0 ${docStep === 3 ? 'text-emerald-400 animate-pulse' : 'text-[var(--text-muted)]'}`}>
                   <span className={`w-5 h-5 rounded-full flex items-center justify-center border text-[9px] ${docStep === 3 ? 'border-emerald-400 bg-emerald-500/10' : 'border-[var(--border-default)]'}`}>3</span>
                   <span>Authority</span>
                 </div>
@@ -2028,15 +2028,15 @@ export default function StrikeRooms() {
             ) : (
               /* DRAFT PREVIEW AND REVIEW MODE */
               <div className="flex-1 flex flex-col min-h-0 space-y-4 overflow-hidden">
-                <div className="flex items-center justify-between bg-gray-950/50 p-2.5 rounded-lg border border-gray-900 flex-shrink-0">
+                <div className="flex flex-wrap items-center justify-between bg-gray-950/50 p-2.5 rounded-lg border border-gray-900 gap-2 flex-shrink-0">
                   <span className="text-[11px] text-[var(--text-secondary)] font-semibold flex items-center gap-1.5">
                     <FileCheck size={14} className="text-emerald-400" />
                     State: AI Draft Completed. Verify details below.
                   </span>
-                  <div className="flex items-center space-x-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       onClick={() => setIsEditingDoc(!isEditingDoc)}
-                      className={`px-3 py-1 rounded text-[10px] font-bold uppercase transition-all flex items-center space-x-1 cursor-pointer ${isEditingDoc
+                      className={`px-3 py-1.5 min-h-[44px] rounded-lg text-[10px] font-bold uppercase transition-all flex items-center justify-center space-x-1 cursor-pointer ${isEditingDoc
                           ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                           : 'bg-[var(--bg-elevated)] text-[var(--text-muted)] border border-[var(--border-default)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-overlay)]'
                         }`}
@@ -2045,7 +2045,7 @@ export default function StrikeRooms() {
                     </button>
                     <button
                       onClick={() => setGeneratedDoc(null)}
-                      className="px-3 py-1 rounded bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 text-[10px] font-bold uppercase cursor-pointer"
+                      className="px-3 py-1.5 min-h-[44px] rounded-lg bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 text-[10px] font-bold uppercase cursor-pointer flex items-center justify-center"
                     >
                       Redraft
                     </button>

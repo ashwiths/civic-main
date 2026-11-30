@@ -202,7 +202,7 @@ export default function MapView() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-      className="max-w-7xl mx-auto space-y-6 pb-16 px-4 sm:px-6"
+      className="max-w-7xl mx-auto space-y-6 pb-16 px-3 sm:px-6"
     >
       {/* ── Page Header & Quick Overview ── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2 border-b border-[var(--border-subtle)] pb-6">
@@ -222,15 +222,15 @@ export default function MapView() {
         </div>
 
         {/* Quick Metrics & Actions Toolbar */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0 flex-wrap sm:flex-nowrap">
-          <div className="px-3.5 py-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-default)] shadow-xs flex items-center gap-2.5 text-xs font-medium text-[var(--text-secondary)] whitespace-nowrap">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0 flex-wrap w-full sm:w-auto">
+          <div className="px-3.5 py-2 min-h-[44px] rounded-xl bg-[var(--bg-surface)] border border-[var(--border-default)] shadow-xs flex items-center gap-2.5 text-xs font-medium text-[var(--text-secondary)] whitespace-nowrap">
             <MapPin size={15} className="text-[var(--teal-500)]" />
             <span>Total Reports:</span>
             <strong className="text-[var(--text-primary)] font-bold">{points.length}</strong>
           </div>
 
           {criticalCount > 0 && (
-            <div className="px-3.5 py-2 rounded-xl bg-rose-500/10 border border-rose-500/20 shadow-xs flex items-center gap-2 text-xs font-medium text-rose-600 dark:text-rose-400 whitespace-nowrap">
+            <div className="px-3.5 py-2 min-h-[44px] rounded-xl bg-rose-500/10 border border-rose-500/20 shadow-xs flex items-center gap-2 text-xs font-medium text-rose-600 dark:text-rose-400 whitespace-nowrap">
               <ShieldAlert size={15} className="text-rose-500" />
               <span>Critical:</span>
               <strong className="font-bold">{criticalCount}</strong>
@@ -240,7 +240,7 @@ export default function MapView() {
           <button
             onClick={fetchPoints}
             disabled={loading}
-            className="px-3.5 py-2 rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] active:scale-95 border border-[var(--border-default)] text-[var(--text-primary)] text-xs font-semibold transition-all cursor-pointer shadow-xs disabled:opacity-50 flex items-center gap-2 whitespace-nowrap"
+            className="px-3.5 py-2 min-h-[44px] rounded-xl bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] active:scale-95 border border-[var(--border-default)] text-[var(--text-primary)] text-xs font-semibold transition-all cursor-pointer shadow-xs disabled:opacity-50 flex items-center gap-2 whitespace-nowrap"
             title="Refresh GIS Data"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin text-[var(--teal-500)]' : ''} />
@@ -253,19 +253,19 @@ export default function MapView() {
       <div className="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-2xl p-4 sm:p-5 shadow-sm space-y-4 hover:border-[var(--border-strong)] transition-all">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Search Input */}
-          <div className="relative flex-1 min-w-[240px]">
+          <div className="relative flex-1 min-w-0 w-full">
             <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search reports by title, description, or district..."
-              className="w-full pl-10 pr-9 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-primary)] placeholder-[var(--text-muted)] text-xs font-medium focus:outline-none focus:border-[var(--teal-500)] focus:ring-2 focus:ring-[var(--teal-500)]/20 transition-all"
+              className="w-full pl-10 pr-9 py-2.5 min-h-[44px] rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-primary)] placeholder-[var(--text-muted)] text-xs font-medium focus:outline-none focus:border-[var(--teal-500)] focus:ring-2 focus:ring-[var(--teal-500)]/20 transition-all"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] p-0.5 rounded-md hover:bg-[var(--border-default)] transition-colors"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] p-0.5 rounded-md hover:bg-[var(--border-default)] transition-colors min-h-[32px] min-w-[32px] flex items-center justify-center"
                 title="Clear search query"
               >
                 <X size={14} />
@@ -274,12 +274,12 @@ export default function MapView() {
           </div>
 
           {/* Controls: Severity Dropdown & Reset Filters */}
-          <div className="flex items-center gap-2.5 shrink-0 justify-between sm:justify-end">
+          <div className="flex items-center gap-2.5 shrink-0 justify-between sm:justify-end flex-wrap">
             <div className="relative flex items-center">
               <select
                 value={filterSev}
                 onChange={e => setFilterSev(e.target.value)}
-                className="pl-3 pr-8 py-2.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-primary)] text-xs font-semibold focus:outline-none focus:border-[var(--teal-500)] focus:ring-2 focus:ring-[var(--teal-500)]/20 cursor-pointer appearance-none transition-all"
+                className="pl-3 pr-8 py-2.5 min-h-[44px] rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-primary)] text-xs font-semibold focus:outline-none focus:border-[var(--teal-500)] focus:ring-2 focus:ring-[var(--teal-500)]/20 cursor-pointer appearance-none transition-all"
               >
                 {SEVERITIES.map(s => (
                   <option key={s.id} value={s.id}>
@@ -293,7 +293,7 @@ export default function MapView() {
             {hasActiveFilters && (
               <button
                 onClick={handleResetFilters}
-                className="px-3 py-2.5 rounded-xl text-xs font-semibold text-rose-500 hover:bg-rose-500/10 border border-rose-500/20 transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+                className="px-3 py-2.5 min-h-[44px] rounded-xl text-xs font-semibold text-rose-500 hover:bg-rose-500/10 border border-rose-500/20 transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
               >
                 <X size={13} />
                 Reset Filters

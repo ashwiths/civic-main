@@ -701,7 +701,7 @@ export default function PostDetail() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         {/* Left Column - Main Details */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="glass-panel p-6 sm:p-8 rounded-3xl space-y-6 relative overflow-hidden shadow-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+          <div className="glass-panel p-4 sm:p-8 rounded-3xl space-y-6 relative overflow-hidden shadow-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
             {/* Header Meta & Status Indicators */}
             <div className="flex items-center justify-between flex-wrap gap-4 pb-5 border-b border-[var(--border-subtle)]">
               {/* Reporter Profile Info */}
@@ -829,19 +829,19 @@ export default function PostDetail() {
             </div>
 
             {/* Feed interaction & Share Buttons */}
-            <div className="flex flex-wrap items-center gap-3 pt-5 border-t border-[var(--border-subtle)] text-xs w-full">
+            <div className="flex flex-wrap items-center gap-2.5 pt-5 border-t border-[var(--border-subtle)] text-xs w-full">
               <button
                 onClick={handleLike}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-500/5 to-rose-500/5 hover:from-red-500/10 hover:to-rose-500/10 text-[var(--text-secondary)] hover:text-rose-500 border border-[var(--border-default)] hover:border-rose-500/30 transition-all duration-300 shadow-sm cursor-pointer hover:shadow-rose-500/5"
+                className="flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-gradient-to-r from-red-500/5 to-rose-500/5 hover:from-red-500/10 hover:to-rose-500/10 text-[var(--text-secondary)] hover:text-rose-500 border border-[var(--border-default)] hover:border-rose-500/30 transition-all duration-300 shadow-sm cursor-pointer hover:shadow-rose-500/5 flex-1 sm:flex-initial"
                 aria-label="Toggle affected vote (like)"
               >
                 <Heart size={15} className="text-rose-500 fill-rose-500/10 hover:fill-rose-500 transition-colors" />
-                <span className="font-bold font-display">Affected Too ({post.likeCount || 0})</span>
+                <span className="font-bold font-display whitespace-nowrap">Affected Too ({post.likeCount || 0})</span>
               </button>
 
               <button
                 onClick={speakPost}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all duration-300 border font-bold font-display cursor-pointer ${
+                className={`flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl transition-all duration-300 border font-bold font-display cursor-pointer flex-1 sm:flex-initial ${
                   isSpeaking
                     ? 'bg-[var(--teal-500)] text-white border-[var(--teal-500)] shadow-md shadow-teal-500/20'
                     : 'bg-gradient-to-r from-teal-500/5 to-emerald-500/5 hover:from-teal-500/10 hover:to-emerald-500/10 text-[var(--text-secondary)] hover:text-[var(--teal-500)] border-[var(--border-default)] hover:border-teal-500/30 shadow-sm'
@@ -849,14 +849,14 @@ export default function PostDetail() {
                 aria-label={isSpeaking ? "Stop narration" : "Read post aloud"}
               >
                 {isSpeaking ? <VolumeX size={15} className="animate-pulse" /> : <Volume2 size={15} className="text-[var(--teal-500)]" />}
-                <span>{isSpeaking ? 'Stop Reading' : 'Read Aloud'}</span>
+                <span className="whitespace-nowrap">{isSpeaking ? 'Stop Reading' : 'Read Aloud'}</span>
               </button>
 
               {/* Share actions */}
               <div className="relative flex items-center gap-2">
                 <button
                   onClick={() => handleShare('copy')}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500/5 to-indigo-500/5 hover:from-blue-500/10 hover:to-indigo-500/10 text-[var(--text-secondary)] hover:text-blue-500 border border-[var(--border-default)] hover:border-blue-500/30 transition-all duration-300 shadow-sm cursor-pointer relative font-bold font-display"
+                  className="flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-gradient-to-r from-blue-500/5 to-indigo-500/5 hover:from-blue-500/10 hover:to-indigo-500/10 text-[var(--text-secondary)] hover:text-blue-500 border border-[var(--border-default)] hover:border-blue-500/30 transition-all duration-300 shadow-sm cursor-pointer relative font-bold font-display"
                 >
                   <Share2 size={15} className="text-blue-500" />
                   <span>Share</span>
@@ -869,7 +869,7 @@ export default function PostDetail() {
 
                 <button
                   onClick={() => handleShare('whatsapp')}
-                  className="p-2.5 rounded-xl bg-gradient-to-r from-emerald-500/5 to-teal-500/5 hover:from-emerald-500/10 hover:to-teal-500/10 text-[var(--text-secondary)] hover:text-emerald-500 border border-[var(--border-default)] hover:border-emerald-500/30 transition-all duration-300 shadow-sm cursor-pointer"
+                  className="p-2.5 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl bg-gradient-to-r from-emerald-500/5 to-teal-500/5 hover:from-emerald-500/10 hover:to-teal-500/10 text-[var(--text-secondary)] hover:text-emerald-500 border border-[var(--border-default)] hover:border-emerald-500/30 transition-all duration-300 shadow-sm cursor-pointer"
                   title="Share to WhatsApp"
                 >
                   <svg className="w-4 h-4 text-emerald-500 fill-current" viewBox="0 0 24 24">
@@ -881,7 +881,7 @@ export default function PostDetail() {
               {(isOwner || role === 'admin') && (
                 <button
                   onClick={handleDeletePost}
-                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-red-500/5 hover:bg-red-500/10 border border-red-500/20 text-red-500 hover:text-red-600 transition-all duration-300 cursor-pointer ml-auto font-bold font-display"
+                  className="flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[44px] rounded-xl bg-red-500/5 hover:bg-red-500/10 border border-red-500/20 text-red-500 hover:text-red-600 transition-all duration-300 cursor-pointer font-bold font-display sm:ml-auto w-full sm:w-auto"
                 >
                   <Trash2 size={15} />
                   <span>Delete Report</span>
@@ -1999,35 +1999,35 @@ export default function PostDetail() {
       </div>
       {/* ── LEGAL PETITION GENERATOR MODAL ── */}
       {showDocModal && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto" style={{ zIndex: 9999 }}>
-          <div className="glass-panel p-6 rounded-2xl max-w-3xl w-full space-y-4 animate-scaleIn my-8 max-h-[95vh] overflow-y-auto flex flex-col shadow-2xl border border-emerald-500/20 bg-[var(--bg-surface)]">
+        <div className="fixed inset-0 flex items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto" style={{ zIndex: 9999 }}>
+          <div className="glass-panel p-4 sm:p-6 rounded-2xl max-w-3xl w-full space-y-4 animate-scaleIn my-4 sm:my-8 max-h-[90vh] overflow-y-auto flex flex-col shadow-2xl border border-emerald-500/20 bg-[var(--bg-surface)]">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3 flex-shrink-0">
               <div className="flex items-center space-x-2">
-                <Gavel size={18} className="text-emerald-400" />
+                <Gavel size={18} className="text-emerald-400 shrink-0" />
                 <h3 className="font-display font-extrabold text-sm sm:text-base text-[var(--teal-500)]">
                   Prepare Official Legal Grievance Petition Wizard
                 </h3>
               </div>
-              <button onClick={resetDocState} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer">
+              <button onClick={resetDocState} className="p-1 min-w-[36px] min-h-[36px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0">
                 <X size={18} />
               </button>
             </div>
 
             {/* Wizard Steps Header */}
             {!generatedDoc && (
-              <div className="flex items-center justify-center space-x-4 border-b border-gray-800 pb-3 flex-shrink-0 text-[10px] font-extrabold uppercase tracking-wider select-none">
-                <div className={`flex items-center space-x-1.5 ${docStep === 1 ? 'text-emerald-400 animate-pulse' : 'text-[var(--text-muted)]'}`}>
+              <div className="flex items-center justify-between sm:justify-center gap-2 sm:gap-4 border-b border-gray-800 pb-3 flex-shrink-0 text-[10px] font-extrabold uppercase tracking-wider select-none overflow-x-auto">
+                <div className={`flex items-center space-x-1.5 shrink-0 ${docStep === 1 ? 'text-emerald-400 animate-pulse' : 'text-[var(--text-muted)]'}`}>
                   <span className={`w-5 h-5 rounded-full flex items-center justify-center border text-[9px] ${docStep === 1 ? 'border-emerald-400 bg-emerald-500/10' : 'border-[var(--border-default)]'}`}>1</span>
                   <span>Type & Acts</span>
                 </div>
-                <div className="w-8 h-[1px] bg-gray-800" />
-                <div className={`flex items-center space-x-1.5 ${docStep === 2 ? 'text-emerald-400 animate-pulse' : 'text-[var(--text-muted)]'}`}>
+                <div className="w-6 sm:w-8 h-[1px] bg-gray-800 shrink-0" />
+                <div className={`flex items-center space-x-1.5 shrink-0 ${docStep === 2 ? 'text-emerald-400 animate-pulse' : 'text-[var(--text-muted)]'}`}>
                   <span className={`w-5 h-5 rounded-full flex items-center justify-center border text-[9px] ${docStep === 2 ? 'border-emerald-400 bg-emerald-500/10' : 'border-[var(--border-default)]'}`}>2</span>
                   <span>Credentials</span>
                 </div>
-                <div className="w-8 h-[1px] bg-gray-800" />
-                <div className={`flex items-center space-x-1.5 ${docStep === 3 ? 'text-emerald-400 animate-pulse' : 'text-[var(--text-muted)]'}`}>
+                <div className="w-6 sm:w-8 h-[1px] bg-gray-800 shrink-0" />
+                <div className={`flex items-center space-x-1.5 shrink-0 ${docStep === 3 ? 'text-emerald-400 animate-pulse' : 'text-[var(--text-muted)]'}`}>
                   <span className={`w-5 h-5 rounded-full flex items-center justify-center border text-[9px] ${docStep === 3 ? 'border-emerald-400 bg-emerald-500/10' : 'border-[var(--border-default)]'}`}>3</span>
                   <span>Authority</span>
                 </div>
@@ -2428,30 +2428,30 @@ export default function PostDetail() {
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                     <button
                       onClick={handlePrintDoc}
-                      className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[10px] uppercase tracking-wider rounded-lg flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                      className="flex-1 sm:flex-initial px-3 py-2 min-h-[44px] bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-[10px] uppercase tracking-wider rounded-lg flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
                     >
                       <Printer size={12} />
-                      <span>Print / Save PDF</span>
+                      <span>Print / PDF</span>
                     </button>
                     <button
                       onClick={handleCopyDoc}
-                      className="px-3 py-1.5 bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--teal-500)] border border-[var(--teal-500)]/30 font-extrabold text-[10px] uppercase tracking-wider rounded-lg flex items-center gap-1.5 transition-all cursor-pointer"
+                      className="flex-1 sm:flex-initial px-3 py-2 min-h-[44px] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] text-[var(--teal-500)] border border-[var(--teal-500)]/30 font-extrabold text-[10px] uppercase tracking-wider rounded-lg flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                     >
                       {copiedDoc ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
                       <span>{copiedDoc ? 'Copied!' : 'Copy Draft'}</span>
                     </button>
                     <button
                       onClick={() => setIsEditingDoc(!isEditingDoc)}
-                      className="px-3 py-1.5 bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-default)] font-extrabold text-[10px] uppercase tracking-wider rounded-lg flex items-center gap-1 cursor-pointer"
+                      className="flex-1 sm:flex-initial px-3 py-2 min-h-[44px] bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-default)] font-extrabold text-[10px] uppercase tracking-wider rounded-lg flex items-center justify-center gap-1 cursor-pointer"
                     >
                       <span>{isEditingDoc ? 'Preview' : 'Edit Text'}</span>
                     </button>
                     <button
                       onClick={() => setGeneratedDoc(null)}
-                      className="px-3 py-1.5 bg-[var(--bg-surface)] text-[var(--text-muted)] font-extrabold text-[10px] uppercase tracking-wider rounded-lg hover:text-[var(--text-primary)] cursor-pointer"
+                      className="flex-1 sm:flex-initial px-3 py-2 min-h-[44px] bg-[var(--bg-surface)] text-[var(--text-muted)] font-extrabold text-[10px] uppercase tracking-wider rounded-lg hover:text-[var(--text-primary)] cursor-pointer flex items-center justify-center"
                     >
                       Regenerate
                     </button>

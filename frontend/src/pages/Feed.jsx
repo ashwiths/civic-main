@@ -224,6 +224,7 @@ export default function Feed() {
     toast.success('Link copied!');
   };
 
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
   const activeFilters = [district, category, severity, status, useGeo].filter(Boolean).length;
   const filteredPosts = posts.filter(p =>
     !searchQuery || [p.title, p.description, p.address || ''].some(t =>
@@ -265,7 +266,7 @@ export default function Feed() {
         {/* Stream Header & Category Tabs */}
         <div className="space-y-3">
           {/* Title row */}
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             <h1 className="font-display font-black text-xl text-[var(--text-primary)] flex items-center gap-2 whitespace-nowrap">
               <Zap size={18} className="text-[var(--teal-500)]" />
               Civic Stream
@@ -282,7 +283,7 @@ export default function Feed() {
                   <button
                     key={s.val}
                     onClick={() => setSort(s.val)}
-                    className={`px-3 py-1.5 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${sort === s.val
+                    className={`px-2.5 sm:px-3 py-1.5 min-h-[36px] flex items-center justify-center text-[11px] font-bold rounded-lg transition-all cursor-pointer ${sort === s.val
                       ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm border border-[var(--border-subtle)]'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                       }`}
@@ -293,19 +294,19 @@ export default function Feed() {
               </div>
 
               {/* Post count pill */}
-              <span className="inline-flex items-center justify-center min-w-[2rem] h-7 px-2 text-[11px] font-black text-[var(--text-muted)] bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-lg">
+              <span className="inline-flex items-center justify-center min-w-[2rem] h-9 px-2 text-[11px] font-black text-[var(--text-muted)] bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-lg">
                 {filteredPosts.length}
               </span>
             </div>
           </div>
 
           {/* Category scroll chips */}
-          <div className="flex gap-2 overflow-x-auto scrollbar-none -mx-1 px-1 py-0.5">
+          <div className="flex gap-2 overflow-x-auto scrollbar-none -mx-1 px-1 py-1">
             {CATEGORIES.map(c => (
               <button
                 key={c.value}
                 onClick={() => setCategory(c.value)}
-                className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border ${category === c.value
+                className={`min-h-[44px] flex-shrink-0 px-3.5 py-2 inline-flex items-center justify-center rounded-full text-xs font-semibold transition-all cursor-pointer border ${category === c.value
                   ? 'bg-[var(--teal-500)] text-white border-transparent shadow-sm'
                   : 'bg-[var(--bg-surface)] border-[var(--border-default)] text-[var(--text-secondary)] hover:border-[var(--teal-500)] hover:text-[var(--teal-500)]'
                   }`}
@@ -314,6 +315,138 @@ export default function Feed() {
               </button>
             ))}
           </div>
+
+          {/* Mobile Quick Search & Filters Bar */}
+          <div className="flex lg:hidden items-center gap-2 pt-1">
+            <div className="relative flex-1">
+              <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Search issues, places…"
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                className="glass-input text-xs pl-9 pr-8 h-11 rounded-xl w-full"
+              />
+              {searchQuery ? (
+                <button 
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-[var(--text-muted)] p-1 hover:text-[var(--text-primary)]"
+                >
+                  ✕
+                </button>
+              ) : null}
+            </div>
+
+            <button
+              onClick={() => setShowMobileFilters(!showMobileFilters)}
+              className={`flex items-center justify-center gap-1.5 px-3.5 min-h-[44px] rounded-xl border text-xs font-bold transition-all cursor-pointer shrink-0 ${
+                showMobileFilters || activeFilters > 0
+                  ? 'bg-[var(--teal-500)] text-white border-transparent shadow-sm'
+                  : 'bg-[var(--bg-surface)] border-[var(--border-default)] text-[var(--text-primary)] hover:border-[var(--teal-500)]'
+              }`}
+              aria-label="Toggle filters"
+            >
+              <span>Filters</span>
+              {activeFilters > 0 && (
+                <span className="w-4 h-4 rounded-full bg-white text-[var(--teal-600)] text-[9px] font-black flex items-center justify-center">
+                  {activeFilters}
+                </span>
+              )}
+            </button>
+          </div>
+
+          {/* Expandable Mobile Filters Sheet */}
+          <AnimatePresence>
+            {showMobileFilters && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="lg:hidden overflow-hidden"
+              >
+                <div className="bg-[var(--bg-surface)] border border-[var(--border-default)] rounded-2xl p-4 space-y-3.5 shadow-md mt-1">
+                  <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
+                    <span className="text-xs font-black uppercase tracking-wider text-[var(--text-muted)]">Active Filters</span>
+                    {activeFilters > 0 && (
+                      <button
+                        onClick={() => { setDistrict(''); setCategory(''); setSeverity(''); setStatus(''); setUseGeo(false); setCoords(null); }}
+                        className="text-[10px] font-bold text-rose-500 hover:underline cursor-pointer bg-transparent border-none flex items-center gap-1"
+                      >
+                        ✕ Clear All ({activeFilters})
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Nearby 5km location toggle */}
+                  <div className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-subtle)]">
+                    <div className="flex items-center gap-2">
+                      <Navigation size={14} className={useGeo ? 'text-[var(--teal-500)]' : 'text-[var(--text-muted)]'} />
+                      <div>
+                        <span className="text-xs font-bold text-[var(--text-primary)] block">Nearby (5km)</span>
+                        <span className="text-[9px] text-[var(--text-muted)]">Filter by current GPS</span>
+                      </div>
+                    </div>
+                    <button
+                      onClick={handleGeoToggle}
+                      className="relative cursor-pointer border-0 outline-none flex-shrink-0"
+                      style={{
+                        width: '38px', height: '22px',
+                        borderRadius: '99px',
+                        background: useGeo ? 'var(--teal-500)' : 'var(--border-default)',
+                        transition: 'background 0.2s',
+                      }}
+                    >
+                      <div style={{
+                        position: 'absolute',
+                        width: '16px', height: '16px',
+                        background: '#fff',
+                        borderRadius: '50%',
+                        top: '3px',
+                        left: useGeo ? '19px' : '3px',
+                        transition: 'left 0.2s',
+                      }} />
+                    </button>
+                  </div>
+
+                  {/* District & Severity in responsive 2-column grid */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="text-[10px] font-black uppercase tracking-wider text-[var(--text-muted)] block mb-1">District</label>
+                      <select value={district} onChange={e => setDistrict(e.target.value)} className="glass-input text-xs rounded-xl py-2 w-full">
+                        <option value="">All Regions</option>
+                        {DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="text-[10px] font-black uppercase tracking-wider text-[var(--text-muted)] block mb-1">Severity</label>
+                      <select value={severity} onChange={e => setSeverity(e.target.value)} className="glass-input text-xs rounded-xl py-2 w-full">
+                        <option value="">All Severities</option>
+                        <option value="critical">🔴 Critical</option>
+                        <option value="high">🟠 High</option>
+                        <option value="medium">🟡 Medium</option>
+                        <option value="low">🟢 Low</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Status Dropdown */}
+                  <div>
+                    <label className="text-[10px] font-black uppercase tracking-wider text-[var(--text-muted)] block mb-1">Resolution Status</label>
+                    <select value={status} onChange={e => setStatus(e.target.value)} className="glass-input text-xs rounded-xl py-2 w-full">
+                      <option value="">All Statuses</option>
+                      <option value="reported">Reported</option>
+                      <option value="under_review">Under Review</option>
+                      <option value="assigned">Assigned</option>
+                      <option value="in_progress">In Progress</option>
+                      <option value="resolved">Resolved</option>
+                      <option value="closed">Closed</option>
+                    </select>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Post Cards */}
@@ -505,13 +638,13 @@ export default function Feed() {
                     </div>
 
                     {/* Action Bar */}
-                    <div className="px-4 py-3 border-t border-[var(--border-subtle)] flex items-center justify-between">
-                      <div className="flex items-center gap-4">
+                    <div className="px-3 sm:px-4 py-2 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-1 sm:gap-2">
+                      <div className="flex flex-wrap items-center gap-1 sm:gap-3">
                         {/* Like */}
                         <motion.button
                           onClick={() => handleLike(post._id)}
                           whileTap={{ scale: 0.85 }}
-                          className={`flex items-center gap-1.5 text-sm font-semibold transition-all bg-transparent border-none cursor-pointer ${isLiked ? 'text-rose-500' : 'text-[var(--text-muted)] hover:text-rose-400'
+                          className={`min-h-[44px] min-w-[40px] px-2 py-1 flex items-center justify-center gap-1.5 text-sm font-semibold transition-all bg-transparent border-none cursor-pointer ${isLiked ? 'text-rose-500' : 'text-[var(--text-muted)] hover:text-rose-400'
                             }`}
                         >
                           <AnimatePresence mode="wait">
@@ -530,7 +663,7 @@ export default function Feed() {
                         {/* Comment */}
                         <Link
                           to={`/posts/${post._id}#comments`}
-                          className="flex items-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--teal-500)] no-underline transition-colors"
+                          className="min-h-[44px] min-w-[40px] px-2 py-1 flex items-center justify-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--teal-500)] no-underline transition-colors"
                         >
                           <MessageCircle size={18} strokeWidth={1.75} />
                           <span className="text-xs font-semibold">{post.commentCount || 0}</span>
@@ -540,7 +673,7 @@ export default function Feed() {
                         <motion.button
                           onClick={() => handleSupport(post._id)}
                           whileTap={{ scale: 0.85 }}
-                          className="flex items-center gap-1.5 text-[var(--text-muted)] hover:text-amber-500 transition-colors bg-transparent border-none cursor-pointer"
+                          className="min-h-[44px] min-w-[40px] px-2 py-1 flex items-center justify-center gap-1.5 text-[var(--text-muted)] hover:text-amber-500 transition-colors bg-transparent border-none cursor-pointer"
                         >
                           <Flame size={18} strokeWidth={1.75} />
                           <span className="text-xs font-semibold">{post.intensityScore || 0}</span>
@@ -551,7 +684,7 @@ export default function Feed() {
                           onClick={() => handleCreateStrikeRoom(post)}
                           disabled={!!strikeRoomLoading[post._id]}
                           whileTap={{ scale: 0.85 }}
-                          className="flex items-center gap-1.5 text-[var(--text-muted)] hover:text-rose-500 transition-colors bg-transparent border-none cursor-pointer disabled:opacity-40"
+                          className="min-h-[44px] min-w-[44px] px-2 py-1 flex items-center justify-center gap-1.5 text-[var(--text-muted)] hover:text-rose-500 transition-colors bg-transparent border-none cursor-pointer disabled:opacity-40"
                         >
                           <Zap size={16} strokeWidth={1.75} />
                           <span className="text-xs font-semibold">{strikeRoomLoading[post._id] ? '...' : 'Strike'}</span>
@@ -561,7 +694,7 @@ export default function Feed() {
                       {/* Share */}
                       <button
                         onClick={() => copyLink(post._id)}
-                        className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] bg-transparent border-none cursor-pointer transition-colors"
+                        className="min-h-[44px] min-w-[44px] p-2 flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] bg-transparent border-none cursor-pointer transition-colors"
                       >
                         <Share2 size={16} strokeWidth={1.75} />
                       </button>

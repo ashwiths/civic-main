@@ -1104,7 +1104,7 @@ export default function SubmitPost() {
 
         {/* Previews grid */}
         {previews.length > 0 && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(90px, 1fr))', gap: 10 }}>
             {previews.map((src, idx) => (
               <div key={idx} style={{ position: 'relative', aspectRatio: '1', borderRadius: 8, overflow: 'hidden', border: '1px solid var(--border-subtle)' }}>
                 <img src={src} style={{ width: '100%', height: '100%', objectFit: 'cover' }} alt="" />
@@ -1153,7 +1153,7 @@ export default function SubmitPost() {
                 Analyzing image...
               </div>
             ) : aiResult && (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(80px, 1fr))', gap: 10 }}>
                 <div style={{ background: 'var(--bg-elevated)', borderRadius: 8, padding: '10px 12px', border: '1px solid var(--border-subtle)' }}>
                   <div style={{ fontSize: 10, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 4 }}>Category</div>
                   <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text-primary)', textTransform: 'capitalize' }}>{aiResult.category}</div>
@@ -1299,7 +1299,7 @@ export default function SubmitPost() {
               </div>
 
               {/* Deep Analysis EXIF Metadata HUD */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 4 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8, marginTop: 4 }}>
                 <div style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)', padding: '8px 12px', borderRadius: 8 }}>
                   <span style={{ fontSize: 10, color: 'var(--text-muted)', display: 'block', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Camera Make/Model</span>
                   <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-primary)' }}>
@@ -1754,13 +1754,13 @@ export default function SubmitPost() {
       {/* Duplicate detection modal */}
       <AnimatePresence>
         {showDuplicateModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-3 sm:p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.2 }}
-              className="glass-panel p-6 rounded-2xl max-w-lg w-full space-y-4 shadow-2xl bg-[var(--bg-surface)] border border-[var(--border-default)]"
+              className="glass-panel p-4 sm:p-6 rounded-2xl max-w-lg w-full space-y-4 shadow-2xl bg-[var(--bg-surface)] border border-[var(--border-default)]"
               style={{ maxHeight: '90vh', overflowY: 'auto' }}
             >
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
@@ -1835,12 +1835,12 @@ export default function SubmitPost() {
                     Is your report about the same issue as this one?
                   </div>
 
-                  <div style={{ display: 'flex', gap: 12 }}>
+                  <div className="flex flex-col sm:flex-row gap-2.5">
                     <button
                       type="button"
                       onClick={handleConfirmSameIssue}
                       disabled={resolvingDuplicate}
-                      className="btn btn-primary"
+                      className="btn btn-primary min-h-[44px]"
                       style={{ flex: 1, padding: '10px 16px', fontSize: 12, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
                     >
                       {resolvingDuplicate ? (
@@ -1853,7 +1853,7 @@ export default function SubmitPost() {
                       type="button"
                       onClick={handleConfirmDifferentIssue}
                       disabled={resolvingDuplicate}
-                      className="btn btn-secondary"
+                      className="btn btn-secondary min-h-[44px]"
                       style={{ flex: 1, padding: '10px 16px', fontSize: 12, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
                     >
                       {resolvingDuplicate ? (
@@ -1869,11 +1869,11 @@ export default function SubmitPost() {
                   <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: 0 }}>
                     Unable to load original report details. You can publish yours anyway.
                   </p>
-                  <div style={{ display: 'flex', gap: 12 }}>
+                  <div className="flex flex-col sm:flex-row gap-2.5">
                     <button
                       type="button"
                       onClick={handleConfirmDifferentIssue}
-                      className="btn btn-primary"
+                      className="btn btn-primary min-h-[44px]"
                       style={{ flex: 1, padding: '8px 16px', fontSize: 12 }}
                     >
                       Publish Mine Anyway
@@ -1881,7 +1881,7 @@ export default function SubmitPost() {
                     <button
                       type="button"
                       onClick={() => setShowDuplicateModal(false)}
-                      className="btn btn-secondary"
+                      className="btn btn-secondary min-h-[44px]"
                       style={{ flex: 1, padding: '8px 16px', fontSize: 12 }}
                     >
                       Cancel

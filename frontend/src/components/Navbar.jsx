@@ -264,10 +264,10 @@ export default function Navbar({ role }) {
 
       {/* ═══════════════════════════════════════ MOBILE TOP HEADER ═══════════════════════════════════════ */}
       <header className="mobile-top-header flex lg:hidden fixed top-0 left-0 right-0 bg-[var(--bg-surface)]/90
-                         border-b border-[var(--border-subtle)] items-center justify-between px-4 z-40 backdrop-blur-xl">
-        <Link to="/" className="flex items-center gap-2 no-underline">
+                         border-b border-[var(--border-subtle)] items-center justify-between px-3 z-40 backdrop-blur-xl">
+        <Link to="/" className="flex items-center gap-2 no-underline shrink-0">
           <div
-            className="w-7 h-7 rounded-lg flex items-center justify-center"
+            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
             style={{ background: 'linear-gradient(135deg, var(--teal-500), var(--teal-600))' }}
           >
             <Zap size={14} className="text-white" />
@@ -275,10 +275,10 @@ export default function Navbar({ role }) {
           <span className="font-display font-black text-sm tracking-tight text-[var(--text-primary)]">CivicTN</span>
         </Link>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5 shrink-0">
           <button
             onClick={() => setIsWidgetOpen(true)}
-            className="p-2 rounded-xl transition-colors text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] cursor-pointer focus:outline-none"
+            className="min-w-[44px] min-h-[44px] p-2 flex items-center justify-center rounded-xl transition-colors text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] cursor-pointer focus:outline-none"
             aria-label="Accessibility Settings"
           >
             <Accessibility size={18} strokeWidth={1.75} />
@@ -287,27 +287,29 @@ export default function Navbar({ role }) {
           <SignedIn>
             <Link
               to="/chat"
-              className={`p-2 rounded-xl transition-colors ${isActive('/chat') ? 'text-[var(--teal-500)] bg-[var(--teal-glow)]' : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]'}`}
+              className={`min-w-[44px] min-h-[44px] p-2 flex items-center justify-center rounded-xl transition-colors ${isActive('/chat') ? 'text-[var(--teal-500)] bg-[var(--teal-glow)]' : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]'}`}
               aria-label="Discussion"
             >
               <MessageSquare size={18} strokeWidth={isActive('/chat') ? 2.5 : 1.75} />
             </Link>
 
-            <button className="p-2 rounded-xl transition-colors text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] relative" aria-label="Notifications">
+            <button className="min-w-[44px] min-h-[44px] p-2 flex items-center justify-center rounded-xl transition-colors text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] relative" aria-label="Notifications">
               <Bell size={18} strokeWidth={1.75} />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-[var(--bg-surface)]" />
+              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-[var(--bg-surface)]" />
             </button>
 
-            <UserButton
-              appearance={{
-                elements: { userButtonAvatarBox: 'w-7 h-7 ring-2 ring-[var(--border-default)]' },
-              }}
-            />
+            <div className="min-w-[36px] min-h-[44px] flex items-center justify-center">
+              <UserButton
+                appearance={{
+                  elements: { userButtonAvatarBox: 'w-7 h-7 ring-2 ring-[var(--border-default)]' },
+                }}
+              />
+            </div>
           </SignedIn>
 
           <SignedOut>
             <SignInButton mode="modal">
-              <button className="text-xs font-bold text-white px-3 py-1.5 rounded-lg border-none cursor-pointer transition-colors"
+              <button className="text-xs font-bold text-white px-3.5 py-2 min-h-[44px] rounded-xl border-none cursor-pointer transition-colors shadow-sm inline-flex items-center justify-center"
                 style={{ background: 'var(--teal-500)' }}>
                 Sign In
               </button>

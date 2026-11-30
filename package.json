@@ -11,7 +11,9 @@
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "tauri:android": "tauri android dev",
-    "tauri:android:build": "tauri android build"
+    "tauri:android:build": "tauri android build",
+    "mobile:expo": "npm --prefix mobile-expo run start",
+    "mobile:build": "npm --prefix mobile-expo run build:apk"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.0"

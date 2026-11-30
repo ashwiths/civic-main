@@ -162,7 +162,7 @@ export default function MyAccount() {
             {/* Edit Profile button */}
             <button
               onClick={() => setEditingProfile(!editingProfile)}
-              className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border border-[var(--border-default)] text-[var(--text-secondary)] hover:border-[var(--teal-500)] hover:text-[var(--teal-500)] transition-all cursor-pointer bg-transparent"
+              className="flex items-center gap-1.5 text-xs font-bold px-3 py-2 min-h-[44px] rounded-xl border border-[var(--border-default)] text-[var(--text-secondary)] hover:border-[var(--teal-500)] hover:text-[var(--teal-500)] transition-all cursor-pointer bg-transparent"
             >
               <Edit3 size={12} />
               Edit Profile
@@ -449,14 +449,14 @@ export default function MyAccount() {
 
       {/* ── TABS ── */}
       <div className="space-y-4">
-        <div className="flex border-b border-[var(--border-subtle)]">
+        <div className="flex border-b border-[var(--border-subtle)] overflow-x-auto no-scrollbar">
           {tabs.map(t => {
             const Icon = t.icon;
             return (
               <button
                 key={t.key}
                 onClick={() => setActiveTab(t.key)}
-                className={`flex items-center gap-2 px-4 py-3 text-xs font-bold transition-all relative border-none bg-transparent cursor-pointer ${
+                className={`flex items-center gap-2 px-4 py-3 min-h-[44px] shrink-0 text-xs font-bold transition-all relative border-none bg-transparent cursor-pointer whitespace-nowrap ${
                   activeTab === t.key
                     ? 'text-[var(--teal-500)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
