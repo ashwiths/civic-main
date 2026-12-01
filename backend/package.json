@@ -13,7 +13,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "@clerk/express": "^2.1.27",
+    "@clerk/express": "^2.1.100",
     "@google/generative-ai": "^0.24.1",
     "axios": "^1.18.0",
     "bad-words-next": "^3.2.0",

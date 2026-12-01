@@ -10,7 +10,7 @@ import MapView from './pages/MapView';
 import ChatRooms from './pages/ChatRooms';
 import StrikeRooms from './pages/StrikeRooms';
 import MyAccount from './pages/MyAccount';
-import { RedirectToSignIn, SignedIn, SignedOut } from '@clerk/clerk-react';
+import { SignIn, Show } from '@clerk/react';
 import { registerHardwareBackButton } from './lib/native';
 
 function HardwareBackHandler() {
@@ -48,10 +48,24 @@ function ProtectedRoute({ children }) {
 
   return (
     <>
-      <SignedIn>{children}</SignedIn>
-      <SignedOut>
-        <RedirectToSignIn />
-      </SignedOut>
+      <Show when="signed-in">{children}</Show>
+      <Show when="signed-out">
+        <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 py-8 gap-4">
+          <div className="w-full max-w-md flex flex-col items-center">
+            <SignIn
+              routing="hash"
+              oauthFlow="popup"
+              fallbackRedirectUrl={window.location.pathname || '/feed'}
+            />
+          </div>
+          <a
+            href="/"
+            className="text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--teal-500)] transition-colors no-underline"
+          >
+            ← Back to Home
+          </a>
+        </div>
+      </Show>
     </>
   );
 }
@@ -65,24 +79,24 @@ export default function App() {
           <Routes>
             {/* Public Landing */}
             <Route path="/" element={<Landing />} />
-            
+
             {/* Authenticated Feed & Incident Tracking */}
             <Route path="/feed" element={<ProtectedRoute><Feed /></ProtectedRoute>} />
             <Route path="/posts/:id" element={<ProtectedRoute><PostDetail /></ProtectedRoute>} />
             <Route path="/submit" element={<ProtectedRoute><SubmitPost /></ProtectedRoute>} />
-            
+
             {/* GIS heat mapping */}
             <Route path="/map" element={<ProtectedRoute><MapView /></ProtectedRoute>} />
-            
+
             {/* Ephemeral Realtime Chatrooms */}
             <Route path="/chat" element={<ProtectedRoute><ChatRooms /></ProtectedRoute>} />
-            
+
             {/* Mobilization Strike Rooms */}
             <Route path="/strikes" element={<ProtectedRoute><StrikeRooms /></ProtectedRoute>} />
-            
+
             {/* Private citizen logging */}
             <Route path="/my-account" element={<ProtectedRoute><MyAccount /></ProtectedRoute>} />
-            
+
             {/* Catch-all Redirect */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

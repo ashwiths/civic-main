@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { useAuth, useUser } from '@clerk/clerk-react';
+import { useAuth, useUser } from '@clerk/react';
 import api, { setAuthToken, setGetTokenFn } from '../lib/api';
 import { connectSocket, disconnectSocket } from '../lib/socket';
 import toast from 'react-hot-toast';

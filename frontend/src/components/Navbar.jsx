@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { UserButton, SignedIn, SignedOut, SignInButton, useUser } from '@clerk/clerk-react';
+import { UserButton, Show, SignInButton, useUser } from '@clerk/react';
 import { motion } from 'framer-motion';
 import {
   Megaphone, Map, MessageSquare, Flame,
@@ -21,8 +21,8 @@ const labelStyle = (expanded, isFlexCol = false) => ({
 });
 
 export default function Navbar({ role }) {
-  const location  = useLocation();
-  const { user }  = useUser();
+  const location = useLocation();
+  const { user } = useUser();
   const { setIsWidgetOpen } = useAccessibility();
   const { hideMobileBottomNav } = useCivic();
   const [expanded, setExpanded] = useState(false);
@@ -30,11 +30,11 @@ export default function Navbar({ role }) {
   const isActive = (path) => location.pathname === path;
 
   const links = [
-    { path: '/feed',       label: 'Feed',        icon: Megaphone },
-    { path: '/map',        label: 'Civic Map',   icon: Map },
-    { path: '/chat',       label: 'Discussion',  icon: MessageSquare },
-    { path: '/strikes',    label: 'Strikes',     icon: Flame },
-    { path: '/my-account', label: 'Profile',     icon: User },
+    { path: '/feed', label: 'Feed', icon: Megaphone },
+    { path: '/map', label: 'Civic Map', icon: Map },
+    { path: '/chat', label: 'Discussion', icon: MessageSquare },
+    { path: '/strikes', label: 'Strikes', icon: Flame },
+    { path: '/my-account', label: 'Profile', icon: User },
   ];
 
   const displayName = user?.firstName || user?.username || 'Civic User';
@@ -91,9 +91,9 @@ export default function Navbar({ role }) {
                 className={`group flex items-center h-10 rounded-xl text-sm font-semibold
                             transition-colors duration-150 no-underline relative overflow-hidden
                             ${active
-                              ? 'text-[var(--text-primary)] font-bold'
-                              : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                            }`}
+                    ? 'text-[var(--text-primary)] font-bold'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  }`}
               >
                 {/* Active spring pill */}
                 {active ? (
@@ -145,9 +145,9 @@ export default function Navbar({ role }) {
               className={`group flex items-center h-10 rounded-xl text-sm font-semibold
                           transition-colors duration-150 no-underline relative overflow-hidden
                           ${isActive('/admin')
-                            ? 'text-rose-500 bg-rose-500/10 font-bold'
-                            : 'text-[var(--text-muted)] hover:text-rose-500 hover:bg-rose-500/5'
-                          }`}
+                  ? 'text-rose-500 bg-rose-500/10 font-bold'
+                  : 'text-[var(--text-muted)] hover:text-rose-500 hover:bg-rose-500/5'
+                }`}
             >
               <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center relative z-10">
                 <Shield
@@ -178,7 +178,7 @@ export default function Navbar({ role }) {
 
         {/* Bottom Section: Report Issue + Profile */}
         <div className="p-3 border-t border-[var(--border-subtle)] space-y-2 flex-shrink-0">
-          <SignedIn>
+          <Show when="signed-in">
             {/* Report Issue CTA */}
             <Link
               to="/submit"
@@ -231,34 +231,34 @@ export default function Navbar({ role }) {
                 )}
               </div>
             </div>
-          </SignedIn>
+          </Show>
 
-          <SignedOut>
-            <SignInButton mode="modal">
-              <button
-                title={!expanded ? 'Sign In' : undefined}
-                className="flex items-center h-10 w-full rounded-xl text-sm font-bold text-white
+          <Show when="signed-out">
+              <SignInButton mode="modal" oauthFlow="popup">
+                <button
+                  title={!expanded ? 'Sign In' : undefined}
+                  className="flex items-center h-10 w-full rounded-xl text-sm font-bold text-white
                            border-none cursor-pointer overflow-hidden transition-all duration-200 shadow-md hover:shadow-lg
                            hover:scale-[1.02] active:scale-[0.98]"
-                style={{
-                  background: 'linear-gradient(135deg, var(--teal-500), var(--teal-600))',
-                }}
-              >
-                <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center">
-                  <User size={20} strokeWidth={2.25} className="text-white" />
-                </div>
-                <span
                   style={{
-                    ...labelStyle(expanded),
-                    maxWidth: expanded ? '130px' : '0px',
+                    background: 'linear-gradient(135deg, var(--teal-500), var(--teal-600))',
                   }}
-                  className="text-white font-bold"
                 >
-                  Join CivicTN
-                </span>
-              </button>
-            </SignInButton>
-          </SignedOut>
+                  <div className="w-10 h-10 flex-shrink-0 flex items-center justify-center">
+                    <User size={20} strokeWidth={2.25} className="text-white" />
+                  </div>
+                  <span
+                    style={{
+                      ...labelStyle(expanded),
+                      maxWidth: expanded ? '130px' : '0px',
+                    }}
+                    className="text-white font-bold"
+                  >
+                    Join CivicTN
+                  </span>
+                </button>
+              </SignInButton>
+          </Show>
         </div>
       </aside>
 
@@ -284,7 +284,7 @@ export default function Navbar({ role }) {
             <Accessibility size={18} strokeWidth={1.75} />
           </button>
 
-          <SignedIn>
+          <Show when="signed-in">
             <Link
               to="/chat"
               className={`min-w-[44px] min-h-[44px] p-2 flex items-center justify-center rounded-xl transition-colors ${isActive('/chat') ? 'text-[var(--teal-500)] bg-[var(--teal-glow)]' : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)]'}`}
@@ -305,16 +305,16 @@ export default function Navbar({ role }) {
                 }}
               />
             </div>
-          </SignedIn>
+          </Show>
 
-          <SignedOut>
-            <SignInButton mode="modal">
-              <button className="text-xs font-bold text-white px-3.5 py-2 min-h-[44px] rounded-xl border-none cursor-pointer transition-colors shadow-sm inline-flex items-center justify-center"
-                style={{ background: 'var(--teal-500)' }}>
-                Sign In
-              </button>
-            </SignInButton>
-          </SignedOut>
+          <Show when="signed-out">
+              <SignInButton mode="modal" oauthFlow="popup">
+                <button className="text-xs font-bold text-white px-3.5 py-2 min-h-[44px] rounded-xl border-none cursor-pointer transition-colors shadow-sm inline-flex items-center justify-center"
+                  style={{ background: 'var(--teal-500)' }}>
+                  Sign In
+                </button>
+              </SignInButton>
+          </Show>
         </div>
       </header>
 
@@ -325,20 +325,19 @@ export default function Navbar({ role }) {
           aria-label="Mobile bottom navigation"
         >
           {[
-            { to: '/feed',       icon: Megaphone, label: 'Feed' },
-            { to: '/map',        icon: Map,        label: 'Map' },
-            { to: '/submit',     icon: Plus,       label: 'Report', isCreate: true },
-            { to: '/strikes',    icon: Flame,      label: 'Strikes' },
-            { to: '/my-account', icon: User,       label: 'Me' },
+            { to: '/feed', icon: Megaphone, label: 'Feed' },
+            { to: '/map', icon: Map, label: 'Map' },
+            { to: '/submit', icon: Plus, label: 'Report', isCreate: true },
+            { to: '/strikes', icon: Flame, label: 'Strikes' },
+            { to: '/my-account', icon: User, label: 'Me' },
           ].map(({ to, icon: Icon, label, isCreate }) => {
             const active = isActive(to);
             return (
               <Link
                 key={to}
                 to={to}
-                className={`mobile-nav-item flex flex-col items-center justify-center gap-1 flex-1 py-2 transition-all no-underline ${
-                  active ? 'text-[var(--teal-500)]' : 'text-[var(--text-muted)]'
-                }`}
+                className={`mobile-nav-item flex flex-col items-center justify-center gap-1 flex-1 py-2 transition-all no-underline ${active ? 'text-[var(--teal-500)]' : 'text-[var(--text-muted)]'
+                  }`}
                 aria-label={label}
               >
                 {isCreate ? (

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useCivic } from '../context/CivicContext';
-import { SignedIn } from '@clerk/clerk-react';
+import { Show } from '@clerk/react';
 import api from '../lib/api';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -239,7 +239,7 @@ export default function Feed() {
       <div className="lg:col-span-8 space-y-5">
 
         {/* Composer Trigger */}
-        <SignedIn>
+        <Show when="signed-in">
           <motion.div
             whileHover={{ y: -1 }}
             onClick={() => navigate('/submit')}
@@ -261,7 +261,7 @@ export default function Feed() {
               </div>
             </div>
           </motion.div>
-        </SignedIn>
+        </Show>
 
         {/* Stream Header & Category Tabs */}
         <div className="space-y-3">

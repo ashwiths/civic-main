@@ -76,13 +76,13 @@ const generateWithRetry = async (modelName, contents, maxRetries = 2, initialDel
 const generateContentWithFallback = async (contents) => {
   // Ordered by stability and availability in 2026
   const models = [
-    'gemini-2.5-flash-lite',
     'gemini-flash-lite-latest',
     'gemini-3-flash-preview',
     'gemini-2.5-flash',
     'gemini-2.0-flash',
     'gemini-flash-latest',
-    'gemini-3.5-flash'
+    'gemini-3.5-flash',
+    'gemini-2.5-flash-lite'
   ];
   let lastError = null;
   for (const modelName of models) {
@@ -353,11 +353,11 @@ const fetchGovRoadData = async (district) => {
   // 1. Attempt live query to data.gov.in API
   try {
     const res = await axios.get('https://api.data.gov.in/resource/92a5ddc2-e93d-4d27-8fb5-1b7e8b67b413', {
-      params: { 
-        'api-key': process.env.DATA_GOV_IN_API_KEY, 
-        format: 'json', 
-        limit: 10, 
-        filters: `district:${district}` 
+      params: {
+        'api-key': process.env.DATA_GOV_IN_API_KEY,
+        format: 'json',
+        limit: 10,
+        filters: `district:${district}`
       },
       timeout: 5000,
     });
@@ -1161,31 +1161,31 @@ const getProfanityStats = (text) => {
   const patterns = getCompiledProfanityPatterns();
 
   for (const regex of patterns) {
-      let match;
-      const localRegex = new RegExp(regex.source, 'gi');
-      while ((match = localRegex.exec(checkText)) !== null) {
-        const index = match.index;
-        const length = match[0].length;
+    let match;
+    const localRegex = new RegExp(regex.source, 'gi');
+    while ((match = localRegex.exec(checkText)) !== null) {
+      const index = match.index;
+      const length = match[0].length;
 
-        let alreadyMatched = true;
-        for (let i = 0; i < length; i++) {
-          if (!matchedIndices[index + i]) {
-            alreadyMatched = false;
-            matchedIndices[index + i] = true;
-          }
+      let alreadyMatched = true;
+      for (let i = 0; i < length; i++) {
+        if (!matchedIndices[index + i]) {
+          alreadyMatched = false;
+          matchedIndices[index + i] = true;
         }
+      }
 
-        if (!alreadyMatched) {
-          count++;
-          for (let i = 1; i < length; i++) {
-            censoredChars[index + i] = '*';
-          }
-          if (length === 1) {
-            censoredChars[index] = '*';
-          }
+      if (!alreadyMatched) {
+        count++;
+        for (let i = 1; i < length; i++) {
+          censoredChars[index + i] = '*';
+        }
+        if (length === 1) {
+          censoredChars[index] = '*';
         }
       }
     }
+  }
 
   // Also check and censor using bad-words-next instance
   badwordsNextInstance.filter(checkText, (badword) => {

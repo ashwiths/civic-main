@@ -36,6 +36,16 @@ function WebMobilePreview() {
     setKey((prev) => prev + 1);
   };
 
+  const handleOpenStandalone = () => {
+    if (typeof window !== 'undefined') {
+      window.open(
+        LOCAL_VITE_URL,
+        'CivicTNMobileWindow',
+        `width=${activeWidth + 16},height=844,resizable=yes,scrollbars=yes`
+      );
+    }
+  };
+
   return (
     <View style={webStyles.pageBackground}>
       {/* Top Banner / Toolbar */}
@@ -49,6 +59,9 @@ function WebMobilePreview() {
             <View style={webStyles.statusDot} />
             <Text style={webStyles.statusText}>Vite: {LOCAL_VITE_URL}</Text>
           </View>
+          <TouchableOpacity style={webStyles.openButton} onPress={handleOpenStandalone}>
+            <Text style={webStyles.openButtonText}>↗ Open App</Text>
+          </TouchableOpacity>
           <TouchableOpacity style={webStyles.reloadButton} onPress={handleReload}>
             <Text style={webStyles.reloadButtonText}>↻ Reload</Text>
           </TouchableOpacity>
@@ -90,6 +103,8 @@ function WebMobilePreview() {
             key={`${key}-${activeWidth}`}
             src={LOCAL_VITE_URL}
             title="CivicTN Mobile App"
+            allow="geolocation; camera; microphone; clipboard-read; clipboard-write"
+            allowFullScreen
             style={{
               width: '100%',
               height: '100%',
@@ -271,6 +286,19 @@ const webStyles = StyleSheet.create({
     fontSize: 11,
     color: '#94a3b8',
     fontWeight: '500',
+  },
+  openButton: {
+    backgroundColor: '#1f2937',
+    borderWidth: 1,
+    borderColor: '#374151',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  openButtonText: {
+    color: '#e2e8f0',
+    fontSize: 12,
+    fontWeight: '600',
   },
   reloadButton: {
     backgroundColor: '#6366f1',
