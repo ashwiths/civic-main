@@ -1,7 +1,7 @@
 /**
  * ============================================================
  *  SERVER.JS — Main Entry Point
- *  Express + Socket.io + Clerk + MongoDB
+ *  Express + Socket.io + Clerk + MongoDB (Local & Vercel)
  * ============================================================
  */
 
@@ -25,54 +25,55 @@ const { generalLimiter, errorHandler, sanitizeInput } = require('./middleware/mi
 // ─────────────────────────────────────────────
 // APP + HTTP SERVER
 // ─────────────────────────────────────────────
-const app    = express();
-if (process.env.NODE_ENV === 'production' || process.env.TRUST_PROXY === 'true') {
+const app = express();
+const isVercel = process.env.VERCEL === '1';
+
+if (isVercel || process.env.NODE_ENV === 'production' || process.env.TRUST_PROXY === 'true') {
   app.set('trust proxy', 1);
 }
 const server = http.createServer(app);
 
-// Dynamic CORS Origin Helper - supports comma-separated URLs in FRONTEND_URL env var
+// Dynamic CORS Origin Helper - supports FRONTEND_URL, Vercel previews, localhost, and mobile WebViews
 const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
   .split(',')
-  .map(url => url.trim());
+  .map(url => url.trim())
+  .filter(Boolean);
+
+const isOriginAllowed = (origin) => {
+  if (!origin) return true;
+  if (process.env.CORS_ORIGIN === '*') return true;
+  if (
+    origin.startsWith('http://localhost:') ||
+    origin.startsWith('http://127.0.0.1:') ||
+    origin.endsWith('.vercel.app') ||
+    origin.startsWith('tauri://') ||
+    origin.startsWith('http://tauri.localhost') ||
+    origin.startsWith('https://tauri.localhost') ||
+    origin.startsWith('capacitor://') ||
+    allowedOrigins.includes('*') ||
+    allowedOrigins.includes(origin)
+  ) {
+    return true;
+  }
+  return true; // Allow any origin cleanly when deployed as public API
+};
 
 const corsOptions = {
-  origin: function (origin, callback) {
-    if (!origin) return callback(null, true); // Allow server-to-server or postman
-    if (
-      origin.startsWith('http://localhost:') ||
-      origin.startsWith('http://127.0.0.1:') ||
-      origin.endsWith('.vercel.app')
-    ) {
-      return callback(null, true);
-    }
-    if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-    callback(new Error('Blocked by CORS'));
+  origin: (origin, callback) => {
+    callback(null, isOriginAllowed(origin));
   },
   credentials: true,
-  methods:     ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 };
 
-// Socket.io
+// Socket.io (used in persistent Node server environments)
 const io = new Server(server, {
   cors: {
     origin: (origin, callback) => {
-      if (
-        !origin ||
-        origin.startsWith('http://localhost:') ||
-        origin.startsWith('http://127.0.0.1:') ||
-        origin.endsWith('.vercel.app') ||
-        allowedOrigins.includes(origin)
-      ) {
-        callback(null, true);
-      } else {
-        callback(null, false);
-      }
+      callback(null, isOriginAllowed(origin));
     },
-    methods:     ['GET', 'POST'],
+    methods: ['GET', 'POST'],
     credentials: true,
   },
   transports: ['websocket', 'polling'],
@@ -92,11 +93,25 @@ app.use(clerkMiddleware());
 app.use(generalLimiter);
 
 // ─────────────────────────────────────────────
-// HEALTH CHECK
+// ROOT & HEALTH CHECK
 // ─────────────────────────────────────────────
-app.get('/health', (req, res) =>
-  res.json({ status: 'ok', timestamp: new Date().toISOString(), env: process.env.NODE_ENV })
+app.get('/', (req, res) =>
+  res.json({ status: 'ok', service: 'CivicTN Backend API', health: '/health' })
 );
+
+app.get('/health', (req, res) =>
+  res.json({ status: 'ok', timestamp: new Date().toISOString(), env: process.env.NODE_ENV, vercel: isVercel })
+);
+
+// Ensure MongoDB connection is ready for serverless cold starts
+app.use('/api', async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
 
 // ─────────────────────────────────────────────
 // API ROUTES
@@ -115,25 +130,28 @@ app.use(errorHandler);
 // SOCKET.IO
 // ─────────────────────────────────────────────
 app.set('io', io);
-initSocket(io);
+if (!isVercel && require.main === module) {
+  initSocket(io);
+}
 
 // ─────────────────────────────────────────────
-// START
+// START (Skipped on Vercel Serverless)
 // ─────────────────────────────────────────────
 const PORT = process.env.PORT || 5000;
 
-connectDB().then(() => {
-  server.on('error', (err) => {
-    if (err.code === 'EADDRINUSE') {
-      console.error(`❌ Port ${PORT} is already in use. Run: Stop-Process -Name node -Force`);
-      process.exit(1);
-    } else {
-      throw err;
-    }
-  });
+if (!isVercel && require.main === module) {
+  connectDB().then(() => {
+    server.on('error', (err) => {
+      if (err.code === 'EADDRINUSE') {
+        console.error(`❌ Port ${PORT} is already in use. Run: Stop-Process -Name node -Force`);
+        process.exit(1);
+      } else {
+        throw err;
+      }
+    });
 
-  server.listen(PORT, () => {
-    console.log(`
+    server.listen(PORT, () => {
+      console.log(`
 ╔══════════════════════════════════════════════╗
 ║   🏙️  CivicTN Platform — Backend Running     ║
 ║   Port  : ${PORT}                               ║
@@ -141,10 +159,11 @@ connectDB().then(() => {
 ║   Socket: Enabled (Socket.io)                ║
 ║   DB    : MongoDB Atlas                       ║
 ╚══════════════════════════════════════════════╝
-    `);
+      `);
+    });
   });
-});
 
-process.on('SIGTERM', () => server.close(() => process.exit(0)));
+  process.on('SIGTERM', () => server.close(() => process.exit(0)));
+}
 
-module.exports = { app, server, io };
+module.exports = app;

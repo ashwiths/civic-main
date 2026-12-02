@@ -2,21 +2,40 @@ const mongoose = require('mongoose');
 const fs       = require('fs');
 const path     = require('path');
 
+let cachedPromise = null;
+let seeded = false;
+
 const connectDB = async () => {
-  try {
-    const conn = await mongoose.connect(process.env.MONGODB_URI, {
-      serverSelectionTimeoutMS: 15000,
-      maxPoolSize: 50,   // handle high concurrent TN-wide load
-      minPoolSize: 5,
-      socketTimeoutMS: 45000,
-      family: 4,           // Force IPv4 — fixes connection on Reliance/Jio IPv6 networks
-    });
-    console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
-    await seedContacts();
-  } catch (err) {
-    console.error('❌ MongoDB Connection Error:', err.message);
-    process.exit(1);
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
   }
+
+  if (!cachedPromise) {
+    const isServerless = process.env.VERCEL === '1';
+    cachedPromise = mongoose.connect(process.env.MONGODB_URI, {
+      serverSelectionTimeoutMS: 15000,
+      maxPoolSize: isServerless ? 10 : 50,
+      minPoolSize: isServerless ? 0 : 5,
+      socketTimeoutMS: 45000,
+      family: 4, // Force IPv4 — fixes connection on Reliance/Jio IPv6 networks
+    }).then(async (conn) => {
+      console.log(`✅ MongoDB Connected: ${conn.connection.host}`);
+      if (!seeded) {
+        seeded = true;
+        await seedContacts();
+      }
+      return conn.connection;
+    }).catch((err) => {
+      cachedPromise = null;
+      console.error('❌ MongoDB Connection Error:', err.message);
+      if (!isServerless) {
+        process.exit(1);
+      }
+      throw err;
+    });
+  }
+
+  return cachedPromise;
 };
 
 const seedContacts = async () => {
