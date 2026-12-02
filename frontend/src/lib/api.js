@@ -3,7 +3,7 @@ import axios from 'axios';
 // import.meta.env.DEV is true when running `npm run dev`, false in production build
 const API_URL = import.meta.env.DEV
   ? (import.meta.env.VITE_API_URL_DEV || 'http://localhost:5000/api')
-  : (import.meta.env.VITE_API_URL_PROD || 'https://civic-main-three.vercel.app/api');
+  : (import.meta.env.VITE_API_URL_PROD || '/api');
 
 console.log(`🌐 API → ${API_URL}`);
 
