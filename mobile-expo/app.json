@@ -32,6 +32,11 @@
     },
     "plugins": [
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "00faae83-8f85-4015-89e5-4f854ca5ceed"
+      }
+    }
   }
 }
