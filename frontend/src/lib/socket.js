@@ -2,8 +2,8 @@ import { io } from 'socket.io-client';
 
 // import.meta.env.DEV is true when running `npm run dev`, false in production build
 const SOCKET_URL = import.meta.env.DEV
-  ? import.meta.env.VITE_SOCKET_URL_DEV   // → http://localhost:5000
-  : import.meta.env.VITE_SOCKET_URL_PROD; // → https://civic-24jv.onrender.com
+  ? (import.meta.env.VITE_SOCKET_URL_DEV || 'http://localhost:5000')
+  : (import.meta.env.VITE_SOCKET_URL_PROD || 'https://civic-main-three.vercel.app');
 
 console.log(`🔌 Socket → ${SOCKET_URL}`);
 
