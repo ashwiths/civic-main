@@ -18,7 +18,8 @@ import { StatusBar } from 'expo-status-bar';
  * - Mobile native: points to local server IP or production URL
  */
 const LOCAL_VITE_URL = 'http://localhost:5173';
-const WEB_APP_URL = process.env.EXPO_PUBLIC_WEB_URL || LOCAL_VITE_URL;
+const PROD_WEB_URL = 'https://civic-main-qqza.vercel.app';
+const WEB_APP_URL = process.env.EXPO_PUBLIC_WEB_URL || PROD_WEB_URL;
 
 // Viewport Breakpoints for Web Preview Testing
 const VIEWPORT_BREAKPOINTS = [
