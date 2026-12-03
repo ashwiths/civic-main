@@ -9,6 +9,7 @@ import {
   Platform,
   TouchableOpacity,
   PermissionsAndroid,
+  Alert,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -185,6 +186,15 @@ function NativeMobileApp() {
         targetUrlObj.hostname === baseUrlObj.hostname ||
         targetUrlObj.hostname === 'localhost' ||
         targetUrlObj.hostname === '10.0.2.2';
+
+      const isGoogleOAuth = targetUrlObj.hostname.includes('accounts.google.com');
+      if (isGoogleOAuth) {
+        Alert.alert(
+          'Use Email Sign-In',
+          'Google blocks sign-in inside Android WebViews. Please sign in or sign up using your Email address instead.'
+        );
+        return false;
+      }
 
       const isClerkAuth =
         targetUrlObj.hostname.includes('clerk.accounts.dev') ||

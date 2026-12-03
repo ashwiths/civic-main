@@ -114,7 +114,14 @@ if (!isValidKey) {
 } else {
   root.render(
     <StrictMode>
-      <ClerkProvider publishableKey={PUBLISHABLE_KEY} afterSignOutUrl="/">
+      <ClerkProvider
+        publishableKey={PUBLISHABLE_KEY}
+        signInUrl="/sign-in"
+        signUpUrl="/sign-up"
+        signInFallbackRedirectUrl="/feed"
+        signUpFallbackRedirectUrl="/feed"
+        afterSignOutUrl="/"
+      >
         <AccessibilityProvider>
           <App />
         </AccessibilityProvider>

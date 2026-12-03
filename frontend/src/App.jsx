@@ -10,8 +10,14 @@ import MapView from './pages/MapView';
 import ChatRooms from './pages/ChatRooms';
 import StrikeRooms from './pages/StrikeRooms';
 import MyAccount from './pages/MyAccount';
-import { SignIn, Show } from '@clerk/react';
+import { SignIn, SignUp, Show } from '@clerk/react';
 import { registerHardwareBackButton } from './lib/native';
+
+const isInIframe = typeof window !== 'undefined' && window.self !== window.top;
+const isAndroidWebView =
+  typeof navigator !== 'undefined' &&
+  (/; wv\)/i.test(navigator.userAgent) || Boolean(window.ReactNativeWebView));
+const oauthFlow = isInIframe ? 'popup' : 'redirect';
 
 function HardwareBackHandler() {
   const navigate = useNavigate();
@@ -51,10 +57,16 @@ function ProtectedRoute({ children }) {
       <Show when="signed-in">{children}</Show>
       <Show when="signed-out">
         <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 py-8 gap-4">
+          {isAndroidWebView && (
+            <div className="w-full max-w-md rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-300 text-center">
+              Mobile App Tip: Use <strong>Email</strong> sign-in below (Google blocks login inside Android WebViews).
+            </div>
+          )}
           <div className="w-full max-w-md flex flex-col items-center">
             <SignIn
               routing="hash"
-              oauthFlow="popup"
+              signUpUrl="/sign-up"
+              oauthFlow={oauthFlow}
               fallbackRedirectUrl={window.location.pathname || '/feed'}
             />
           </div>
@@ -77,8 +89,34 @@ export default function App() {
       <CivicProvider>
         <Layout>
           <Routes>
-            {/* Public Landing */}
+            {/* Public Landing & Embedded Auth Routes */}
             <Route path="/" element={<Landing />} />
+            <Route
+              path="/sign-in/*"
+              element={
+                <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 py-8 gap-4">
+                  {isAndroidWebView && (
+                    <div className="w-full max-w-md rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-300 text-center">
+                      Mobile App Tip: Use <strong>Email</strong> sign-in below (Google blocks login inside Android WebViews).
+                    </div>
+                  )}
+                  <SignIn routing="path" path="/sign-in" signUpUrl="/sign-up" oauthFlow={oauthFlow} fallbackRedirectUrl="/feed" />
+                </div>
+              }
+            />
+            <Route
+              path="/sign-up/*"
+              element={
+                <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 py-8 gap-4">
+                  {isAndroidWebView && (
+                    <div className="w-full max-w-md rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-300 text-center">
+                      Mobile App Tip: Create an account with <strong>Email</strong> below (Google blocks login inside Android WebViews).
+                    </div>
+                  )}
+                  <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" oauthFlow={oauthFlow} fallbackRedirectUrl="/feed" />
+                </div>
+              }
+            />
 
             {/* Authenticated Feed & Incident Tracking */}
             <Route path="/feed" element={<ProtectedRoute><Feed /></ProtectedRoute>} />

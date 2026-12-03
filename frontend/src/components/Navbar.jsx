@@ -21,6 +21,7 @@ const labelStyle = (expanded, isFlexCol = false) => ({
 });
 
 export default function Navbar({ role }) {
+  const oauthFlow = (typeof window !== 'undefined' && window.self !== window.top) ? 'popup' : 'redirect';
   const location = useLocation();
   const { user } = useUser();
   const { setIsWidgetOpen } = useAccessibility();
@@ -234,7 +235,7 @@ export default function Navbar({ role }) {
           </Show>
 
           <Show when="signed-out">
-              <SignInButton mode="modal" oauthFlow="popup">
+              <SignInButton mode="modal" oauthFlow={oauthFlow}>
                 <button
                   title={!expanded ? 'Sign In' : undefined}
                   className="flex items-center h-10 w-full rounded-xl text-sm font-bold text-white
@@ -308,7 +309,7 @@ export default function Navbar({ role }) {
           </Show>
 
           <Show when="signed-out">
-              <SignInButton mode="modal" oauthFlow="popup">
+              <SignInButton mode="modal" oauthFlow={oauthFlow}>
                 <button className="text-xs font-bold text-white px-3.5 py-2 min-h-[44px] rounded-xl border-none cursor-pointer transition-colors shadow-sm inline-flex items-center justify-center"
                   style={{ background: 'var(--teal-500)' }}>
                   Sign In
