@@ -8,6 +8,7 @@ import {
   Linking,
   Platform,
   TouchableOpacity,
+  PermissionsAndroid,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -133,6 +134,17 @@ function NativeMobileApp() {
   useEffect(() => {
     if (Platform.OS !== 'android') return;
 
+    // Request Camera & Location permissions so GPS geotagging and live camera work in WebView
+    PermissionsAndroid.requestMultiple([
+      PermissionsAndroid.PERMISSIONS.CAMERA,
+      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+      PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
+    ]).catch((err) => console.warn('Android permissions request failed:', err));
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+
     const onBackPress = () => {
       if (canGoBack && webViewRef.current) {
         webViewRef.current.goBack();
@@ -205,6 +217,10 @@ function NativeMobileApp() {
         pullToRefreshEnabled={false}
         overScrollMode="never"
         geolocationEnabled={true}
+        allowFileAccess={true}
+        allowsInlineMediaPlayback={true}
+        mediaPlaybackRequiresUserAction={false}
+        setSupportMultipleWindows={false}
         mixedContentMode="compatibility"
         renderLoading={() => (
           <View style={nativeStyles.loaderContainer}>
