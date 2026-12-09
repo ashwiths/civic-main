@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route, Navigate, Link, useNavigate, useLocation } from 'react-router-dom';
 import { CivicProvider, useCivic } from './context/CivicContext';
 import Layout from './components/Layout';
 import Landing from './pages/Landing';
@@ -11,7 +11,7 @@ import ChatRooms from './pages/ChatRooms';
 import StrikeRooms from './pages/StrikeRooms';
 import MyAccount from './pages/MyAccount';
 import MobileAuth from './pages/MobileAuth';
-import { SignIn, SignUp, Show } from '@clerk/react';
+import { SignInButton, SignUpButton, Show } from '@clerk/react';
 import { registerHardwareBackButton } from './lib/native';
 
 const isInIframe = typeof window !== 'undefined' && window.self !== window.top;
@@ -63,8 +63,52 @@ function HardwareBackHandler() {
   return null;
 }
 
+function AuthGatewayCard({ title = 'Sign in to CivicTN', subtitle = 'Sign in anonymously to view feeds, civic maps, and report infrastructure issues.', defaultRedirect = '/#/feed', showBackHome = true }) {
+  return (
+    <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 py-8 gap-4">
+      <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xl space-y-4 text-center">
+        <div className="space-y-1">
+          <h2 className="font-display text-xl font-black text-[var(--text-primary)]">{title}</h2>
+          <p className="text-xs text-[var(--text-muted)] leading-relaxed">{subtitle}</p>
+        </div>
+
+        <WebViewGoogleButton />
+
+        <SignInButton mode="modal" oauthFlow={oauthFlow} fallbackRedirectUrl={defaultRedirect}>
+          <button
+            type="button"
+            className="w-full py-3 px-4 rounded-xl text-sm font-bold text-white shadow-md hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer border-none"
+            style={{ background: 'linear-gradient(135deg, var(--teal-500), var(--teal-600))' }}
+          >
+            Sign In with Email / Password
+          </button>
+        </SignInButton>
+
+        <SignUpButton mode="modal" oauthFlow={oauthFlow} fallbackRedirectUrl={defaultRedirect}>
+          <button
+            type="button"
+            className="w-full py-3 px-4 rounded-xl text-sm font-bold text-[var(--text-primary)] bg-[var(--bg-elevated)] border border-[var(--border-default)] hover:border-[var(--teal-500)] active:scale-[0.99] transition-all cursor-pointer"
+          >
+            Create New Account
+          </button>
+        </SignUpButton>
+      </div>
+
+      {showBackHome && (
+        <Link
+          to="/"
+          className="text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--teal-500)] transition-colors no-underline"
+        >
+          ← Back to Home
+        </Link>
+      )}
+    </div>
+  );
+}
+
 function ProtectedRoute({ children }) {
   const { loadingProfile } = useCivic();
+  const location = useLocation();
 
   if (loadingProfile) {
     return (
@@ -77,27 +121,13 @@ function ProtectedRoute({ children }) {
     );
   }
 
+  const targetHashRoute = `/#${location.pathname || '/feed'}`;
+
   return (
     <>
       <Show when="signed-in">{children}</Show>
       <Show when="signed-out">
-        <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 py-8 gap-4">
-          <WebViewGoogleButton />
-          <div className="w-full max-w-md flex flex-col items-center">
-            <SignIn
-              routing="hash"
-              signUpUrl="/sign-up"
-              oauthFlow={oauthFlow}
-              fallbackRedirectUrl={window.location.pathname || '/feed'}
-            />
-          </div>
-          <a
-            href="/"
-            className="text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--teal-500)] transition-colors no-underline"
-          >
-            ← Back to Home
-          </a>
-        </div>
+        <AuthGatewayCard defaultRedirect={targetHashRoute} />
       </Show>
     </>
   );
@@ -105,7 +135,9 @@ function ProtectedRoute({ children }) {
 
 function AppContent() {
   const location = useLocation();
-  const search = new URLSearchParams(location.search);
+  const search = new URLSearchParams(
+    location.search || (typeof window !== 'undefined' ? window.location.search : '')
+  );
   const isMobileAuthFlow = Boolean(
     search.get('mobile_auth') || search.get('mobile_ticket')
   );
@@ -120,20 +152,16 @@ function AppContent() {
           <Route path="/" element={<Landing />} />
           <Route
             path="/sign-in/*"
-            element={
-              <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 py-8 gap-4">
-                <WebViewGoogleButton />
-                <SignIn routing="path" path="/sign-in" signUpUrl="/sign-up" oauthFlow={oauthFlow} fallbackRedirectUrl="/feed" />
-              </div>
-            }
+            element={<AuthGatewayCard title="Sign in to CivicTN" defaultRedirect="/#/feed" />}
           />
           <Route
             path="/sign-up/*"
             element={
-              <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 py-8 gap-4">
-                <WebViewGoogleButton />
-                <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" oauthFlow={oauthFlow} fallbackRedirectUrl="/feed" />
-              </div>
+              <AuthGatewayCard
+                title="Create your CivicTN Account"
+                subtitle="Join your district to report infrastructure defects and track public resolutions."
+                defaultRedirect="/#/feed"
+              />
             }
           />
           <Route path="/mobile-auth" element={<MobileAuth />} />

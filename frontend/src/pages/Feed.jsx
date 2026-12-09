@@ -220,7 +220,7 @@ export default function Feed() {
   };
 
   const copyLink = async (id) => {
-    await copyToClipboard(`${window.location.origin}/posts/${id}`);
+    await copyToClipboard(`${window.location.origin}/#/posts/${id}`);
     toast.success('Link copied!');
   };
 

@@ -116,11 +116,11 @@ if (!isValidKey) {
     <StrictMode>
       <ClerkProvider
         publishableKey={PUBLISHABLE_KEY}
-        signInUrl="/sign-in"
-        signUpUrl="/sign-up"
-        signInFallbackRedirectUrl="/feed"
-        signUpFallbackRedirectUrl="/feed"
-        afterSignOutUrl="/"
+        signInUrl="/#/sign-in"
+        signUpUrl="/#/sign-up"
+        signInFallbackRedirectUrl="/#/feed"
+        signUpFallbackRedirectUrl="/#/feed"
+        afterSignOutUrl="/#/"
       >
         <AccessibilityProvider>
           <App />

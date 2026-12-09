@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { SignIn, useAuth, useSignIn } from '@clerk/react';
 import { Loader2 } from 'lucide-react';
 import api from '../lib/api';
@@ -16,19 +16,21 @@ function getSafeRedirectUri(rawUri) {
 }
 
 export default function MobileAuth() {
-  const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
+  const [hashSearchParams] = useSearchParams();
+  const windowSearchParams =
+    typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const getParam = (key) => windowSearchParams?.get(key) || hashSearchParams.get(key);
   const { isLoaded, isSignedIn, getToken } = useAuth();
   const { signIn } = useSignIn();
   const [statusMsg, setStatusMsg] = useState('Preparing secure sign-in...');
   const [errorMsg, setErrorMsg] = useState('');
 
   const ticket =
-    searchParams.get('mobile_ticket') ||
-    searchParams.get('ticket') ||
-    searchParams.get('__clerk_ticket');
-  const mode = searchParams.get('mobile_auth') || searchParams.get('mode');
-  const redirectUri = getSafeRedirectUri(searchParams.get('redirect_uri'));
+    getParam('mobile_ticket') ||
+    getParam('ticket') ||
+    getParam('__clerk_ticket');
+  const mode = getParam('mobile_auth') || getParam('mode');
+  const redirectUri = getSafeRedirectUri(getParam('redirect_uri'));
 
   // 1. Inside WebView: consume the single-use ticket issued from Chrome Custom Tab
   useEffect(() => {
@@ -36,7 +38,7 @@ export default function MobileAuth() {
     if (!isLoaded) return;
 
     if (isSignedIn) {
-      navigate('/feed', { replace: true });
+      window.location.replace('/#/feed');
       return;
     }
 
@@ -55,7 +57,7 @@ export default function MobileAuth() {
           throw new Error(finalizeRes.error.longMessage || finalizeRes.error.message || 'Could not finalize session.');
         }
         if (!cancelled) {
-          navigate('/feed', { replace: true });
+          window.location.replace('/#/feed');
         }
       } catch (err) {
         console.error('Mobile ticket sign-in failed:', err);
@@ -68,7 +70,7 @@ export default function MobileAuth() {
     return () => {
       cancelled = true;
     };
-  }, [ticket, isLoaded, isSignedIn, signIn, navigate]);
+  }, [ticket, isLoaded, isSignedIn, signIn]);
 
   // 2. Inside Chrome Custom Tab (mobile_auth=browser): once signed in, mint ticket & return to app
   useEffect(() => {
@@ -114,7 +116,7 @@ export default function MobileAuth() {
           <p className="text-sm font-bold text-rose-400">Sign-In Handoff Failed</p>
           <p className="text-xs text-[var(--text-secondary)]">{errorMsg}</p>
           <button
-            onClick={() => navigate('/', { replace: true })}
+            onClick={() => window.location.replace('/#/')}
             className="w-full py-2.5 px-4 rounded-xl bg-[var(--teal-500)] text-white text-xs font-bold cursor-pointer border-none"
           >
             Back to Home
