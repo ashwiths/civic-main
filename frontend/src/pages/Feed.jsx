@@ -15,6 +15,7 @@ import SeverityBadge from '../components/SeverityBadge';
 import EscalationBar from '../components/EscalationBar';
 import StaggerContainer, { StaggerItem } from '../components/StaggerContainer';
 import { copyToClipboard } from '../lib/native';
+import { getCurrentCoordinates, getLocationErrorMessage } from '../lib/location';
 
 const CATEGORIES = [
   { value: '', label: 'All Issues', emoji: '🌐' },
@@ -149,12 +150,16 @@ export default function Feed() {
     api.get('/auth/my-posts').then(res => setMyPostIds(new Set(res.data.posts.map(p => p._id)))).catch(() => { });
   }, [isSignedIn]);
 
-  const handleGeoToggle = () => {
+  const handleGeoToggle = async () => {
     if (!useGeo) {
-      navigator.geolocation?.getCurrentPosition(
-        pos => { setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }); setUseGeo(true); toast.success('Filtering within 5km.'); },
-        () => toast.error('Location denied.')
-      );
+      try {
+        const pos = await getCurrentCoordinates({ enableHighAccuracy: false, timeout: 12000 });
+        setCoords({ lat: pos.lat, lng: pos.lng });
+        setUseGeo(true);
+        toast.success('Filtering within 5km.');
+      } catch (err) {
+        toast.error(getLocationErrorMessage(err));
+      }
     } else { setUseGeo(false); setCoords(null); }
   };
 
@@ -176,16 +181,13 @@ export default function Feed() {
       let payload = {};
       if (coords) {
         payload = { lat: coords.lat, lng: coords.lng };
-      } else if (navigator.geolocation) {
-        const getPosition = () => new Promise((resolve) => {
-          navigator.geolocation.getCurrentPosition(
-            (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-            () => resolve(null),
-            { timeout: 2000 }
-          );
-        });
-        const freshCoords = await getPosition();
-        if (freshCoords) payload = freshCoords;
+      } else {
+        try {
+          const freshCoords = await getCurrentCoordinates({ enableHighAccuracy: false, timeout: 5000 });
+          if (freshCoords) payload = { lat: freshCoords.lat, lng: freshCoords.lng };
+        } catch {
+          // Support works even without GPS coordinates
+        }
       }
       const res = await api.post(`/posts/${postId}/support`, payload);
       setPosts(prev => prev.map(p => p._id === postId

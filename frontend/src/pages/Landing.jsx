@@ -7,12 +7,14 @@ import {
   Globe, Compass, Newspaper, Building2, Activity, ExternalLink, AlertTriangle, ChevronRight, CheckCircle2
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import toast from 'react-hot-toast';
 import api from '../lib/api';
 import { useCivic } from '../context/CivicContext';
 import RevealOnScroll from '../components/RevealOnScroll';
 import StaggerContainer, { StaggerItem } from '../components/StaggerContainer';
 import AnimatedCard from '../components/AnimatedCard';
 import { openExternalUrl } from '../lib/native';
+import { getCurrentCoordinates, getLocationErrorMessage } from '../lib/location';
 
 const oauthFlow = (typeof window !== 'undefined' && window.self !== window.top) ? 'popup' : 'redirect';
 const isAndroidWebView =
@@ -116,37 +118,35 @@ export default function Landing() {
         if (govRes.status === 'fulfilled') {
           setGovProjects(govRes.value.data.data || []);
         }
+        setLocationStatus('success');
+        if (coords) {
+          toast.success(`Location matched: ${detectedDist}`);
+        }
+      } else {
+        setLocationStatus('idle');
+        if (coords) {
+          toast('Coordinates found, please pick your district from the dropdown.');
+        }
       }
-      setLocationStatus('success');
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
+      toast.error('Could not load local data for your location.');
     } finally {
       setLoadingLocalData(false);
       setLoadingNews(false);
     }
   };
 
-  const detectLocation = () => {
-    if (!navigator.geolocation) {
-      setLocationStatus('denied');
-      return;
-    }
-
+  const detectLocation = async () => {
     setLocationStatus('loading');
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const coords = {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude
-        };
-        fetchDashboardData(null, coords);
-      },
-      (error) => {
-        console.warn('Geolocation permission error:', error);
-        setLocationStatus('denied');
-      },
-      { timeout: 8000 }
-    );
+    try {
+      const coords = await getCurrentCoordinates({ enableHighAccuracy: false, timeout: 12000 });
+      await fetchDashboardData(null, { lat: coords.lat, lng: coords.lng });
+    } catch (error) {
+      console.warn('Geolocation permission error:', error);
+      setLocationStatus('denied');
+      toast.error(getLocationErrorMessage(error));
+    }
   };
 
   const handleDistrictChange = (e) => {
@@ -358,9 +358,10 @@ export default function Landing() {
                   <div className="flex flex-col sm:flex-row gap-2">
                     <button
                       onClick={detectLocation}
+                      disabled={locationStatus === 'loading'}
                       className="flex-1 btn btn-primary py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5"
                     >
-                      <MapPin size={14} /> Detect Location
+                      <MapPin size={14} /> {locationStatus === 'loading' ? 'Detecting...' : 'Detect Location'}
                     </button>
                     <select
                       onChange={handleDistrictChange}

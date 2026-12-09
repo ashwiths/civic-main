@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { copyToClipboard, nativeConfirm } from '../lib/native';
+import { getCurrentCoordinates, getLocationErrorMessage } from '../lib/location';
 
 function renderMarkdownText(text = '') {
   const blocks = String(text).split('\n\n').filter(Boolean);
@@ -862,42 +863,25 @@ export default function StrikeRooms() {
     setDocStep(1);
   };
 
-  const handleAutoFillLocation = () => {
-    if (!navigator.geolocation) {
-      toast.error('Geolocation is not supported by your browser.');
-      return;
-    }
-
+  const handleAutoFillLocation = async () => {
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          const { latitude, longitude } = position.coords;
-          const res = await api.get('/contacts/by-location', {
-            params: { lat: latitude, lng: longitude }
-          });
-          if (res.data?.address) {
-            setPetitionerResidingAddress(res.data.address);
-            toast.success('Location detected and address filled!');
-          } else {
-            toast.error('Could not resolve location coordinates to address.');
-          }
-        } catch (err) {
-          console.error(err);
-          toast.error('Failed to reverse-geocode location.');
-        } finally {
-          setLocating(false);
-        }
-      },
-      (err) => {
-        console.error(err);
-        let msg = 'Could not retrieve your location.';
-        if (err.code === 1) msg = 'Location access denied. Please enable location permissions.';
-        toast.error(msg);
-        setLocating(false);
-      },
-      { enableHighAccuracy: true, timeout: 8000 }
-    );
+    try {
+      const { lat, lng } = await getCurrentCoordinates({ enableHighAccuracy: true, timeout: 10000 });
+      const res = await api.get('/contacts/by-location', {
+        params: { lat, lng }
+      });
+      if (res.data?.address) {
+        setPetitionerResidingAddress(res.data.address);
+        toast.success('Location detected and address filled!');
+      } else {
+        toast.error('Could not resolve location coordinates to address.');
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error(err.response ? 'Failed to reverse-geocode location.' : getLocationErrorMessage(err));
+    } finally {
+      setLocating(false);
+    }
   };
 
   // Escalation utility helper

@@ -297,49 +297,140 @@ JSON array only: [{"district":"...","riskLevel":"high|medium|low","primaryIssue"
 // GEOCODING — Nominatim / OpenStreetMap (FREE, no API key)
 // ─────────────────────────────────────────────
 const DISTRICT_MAP = {
-  'Chennai': 'Chennai', 'Greater Chennai': 'Chennai',
-  'Coimbatore': 'Coimbatore',
-  'Madurai': 'Madurai',
-  'Tiruchirappalli': 'Tiruchirappalli', 'Trichy': 'Tiruchirappalli',
-  'Salem': 'Salem',
-  'Tirunelveli': 'Tirunelveli',
-  'Vellore': 'Vellore',
-  'Erode': 'Erode',
-  'Thoothukudi': 'Thoothukudi',
-  'Kancheepuram': 'Kancheepuram',
-  'Thanjavur': 'Thanjavur',
-  'Tiruppur': 'Tiruppur',
-  'Dindigul': 'Dindigul',
-  'Namakkal': 'Namakkal',
-  'Krishnagiri': 'Krishnagiri',
-  'Dharmapuri': 'Dharmapuri',
-  'Villupuram': 'Villupuram',
-  'Cuddalore': 'Cuddalore',
+  'ariyalur': 'Ariyalur',
+  'chengalpattu': 'Chengalpattu',
+  'chennai': 'Chennai',
+  'greater chennai': 'Chennai',
+  'coimbatore': 'Coimbatore',
+  'cuddalore': 'Cuddalore',
+  'dharmapuri': 'Dharmapuri',
+  'dindigul': 'Dindigul',
+  'erode': 'Erode',
+  'kallakurichi': 'Kallakurichi',
+  'kancheepuram': 'Kanchipuram',
+  'kanchipuram': 'Kanchipuram',
+  'kanyakumari': 'Kanyakumari',
+  'kanniyakumari': 'Kanyakumari',
+  'nagercoil': 'Kanyakumari',
+  'karur': 'Karur',
+  'krishnagiri': 'Krishnagiri',
+  'madurai': 'Madurai',
+  'mayiladuthurai': 'Mayiladuthurai',
+  'nagapattinam': 'Nagapattinam',
+  'namakkal': 'Namakkal',
+  'nilgiris': 'Nilgiris',
+  'the nilgiris': 'Nilgiris',
+  'udhagamandalam': 'Nilgiris',
+  'ooty': 'Nilgiris',
+  'perambalur': 'Perambalur',
+  'pudukkottai': 'Pudukkottai',
+  'ramanathapuram': 'Ramanathapuram',
+  'ranipet': 'Ranipet',
+  'salem': 'Salem',
+  'sivaganga': 'Sivaganga',
+  'sivagangai': 'Sivaganga',
+  'tenkasi': 'Tenkasi',
+  'thanjavur': 'Thanjavur',
+  'theni': 'Theni',
+  'thoothukudi': 'Thoothukudi',
+  'tuticorin': 'Thoothukudi',
+  'tiruchirappalli': 'Tiruchirappalli',
+  'tiruchirapalli': 'Tiruchirappalli',
+  'trichy': 'Tiruchirappalli',
+  'tirunelveli': 'Tirunelveli',
+  'tirupathur': 'Tirupathur',
+  'tiruppur': 'Tiruppur',
+  'tirupur': 'Tiruppur',
+  'tiruvallur': 'Tiruvallur',
+  'thiruvallur': 'Tiruvallur',
+  'tiruvannamalai': 'Tiruvannamalai',
+  'thiruvannamalai': 'Tiruvannamalai',
+  'tiruvarur': 'Tiruvarur',
+  'thiruvarur': 'Tiruvarur',
+  'vellore': 'Vellore',
+  'villupuram': 'Villupuram',
+  'viluppuram': 'Villupuram',
+  'virudhunagar': 'Virudhunagar',
 };
 
+const KNOWN_DISTRICTS = new Set(Object.values(DISTRICT_MAP));
+
 const normalizeDistrict = (raw = '') => {
+  const cleaned = String(raw)
+    .replace(/\bdistrict\b/gi, '')
+    .trim();
+  const lower = cleaned.toLowerCase();
+  if (!lower) return 'Unknown';
+  if (DISTRICT_MAP[lower]) return DISTRICT_MAP[lower];
   for (const [key, val] of Object.entries(DISTRICT_MAP)) {
-    if (raw.toLowerCase().includes(key.toLowerCase())) return val;
+    if (lower.includes(key)) return val;
   }
-  return raw;
+  return cleaned || 'Unknown';
+};
+
+const pickNormalizedDistrict = (candidates = []) => {
+  for (const c of candidates) {
+    if (!c) continue;
+    const norm = normalizeDistrict(c);
+    if (KNOWN_DISTRICTS.has(norm)) return norm;
+  }
+  for (const c of candidates) {
+    if (!c) continue;
+    const norm = normalizeDistrict(c);
+    if (norm && norm !== 'Unknown') return norm;
+  }
+  return 'Unknown';
 };
 
 const reverseGeocode = async (lat, lng) => {
+  const nominatimBase = (process.env.NOMINATIM_BASE_URL || 'https://nominatim.openstreetmap.org').replace(/\/$/, '');
   try {
-    const res = await axios.get(`${process.env.NOMINATIM_BASE_URL}/reverse`, {
+    const res = await axios.get(`${nominatimBase}/reverse`, {
       params: { lat, lon: lng, format: 'json', 'accept-language': 'en' },
       headers: { 'User-Agent': 'CivicTN/1.0 (contact@civictn.in)' },
       timeout: 5000,
     });
-    const addr = res.data.address || {};
-    const rawDist = addr.county || addr.city_district || addr.state_district || addr.city || addr.town || 'Unknown';
+    const addr = res.data?.address || {};
+    const district = pickNormalizedDistrict([
+      addr.state_district,
+      addr.city,
+      addr.county,
+      addr.city_district,
+      addr.town,
+      addr.village,
+    ]);
     return {
-      district: normalizeDistrict(rawDist),
-      city: addr.city || addr.town || addr.village || rawDist,
+      district,
+      city: addr.city || addr.town || addr.village || addr.suburb || district,
       state: addr.state || 'Tamil Nadu',
-      address: res.data.display_name || '',
+      address: res.data?.display_name || '',
     };
-  } catch {
+  } catch (err) {
+    console.warn('⚠️ Nominatim reverseGeocode failed, trying BigDataCloud fallback:', err.message);
+  }
+
+  // Fallback reverse geocoder if Nominatim fails or rate-limits cloud IPs
+  try {
+    const res = await axios.get('https://api.bigdatacloud.net/data/reverse-geocode-client', {
+      params: { latitude: lat, longitude: lng, localityLanguage: 'en' },
+      timeout: 5000,
+    });
+    const data = res.data || {};
+    const adminNames = (data.localityInfo?.administrative || []).map((a) => a.name).filter(Boolean);
+    const district = pickNormalizedDistrict([
+      ...adminNames,
+      data.city,
+      data.locality,
+    ]);
+    const addressParts = [data.locality, data.city, data.principalSubdivision, data.countryName].filter(Boolean);
+    return {
+      district,
+      city: data.city || data.locality || district,
+      state: data.principalSubdivision || 'Tamil Nadu',
+      address: [...new Set(addressParts)].join(', '),
+    };
+  } catch (fallbackErr) {
+    console.warn('⚠️ BigDataCloud reverseGeocode fallback failed:', fallbackErr.message);
     return { district: 'Unknown', city: 'Unknown', state: 'Tamil Nadu', address: '' };
   }
 };

@@ -13,6 +13,7 @@ import {
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { copyToClipboard, openExternalUrl, nativeConfirm } from '../lib/native';
+import { getCurrentCoordinates, getLocationErrorMessage } from '../lib/location';
 
 function highlightPlaceholders(text) {
   if (typeof text !== 'string') return text;
@@ -548,17 +549,11 @@ export default function PostDetail() {
 
     try {
       setWitnessLoading(true);
-      const position = await new Promise((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, {
-          enableHighAccuracy: true,
-          timeout: 8000,
-          maximumAge: 0,
-        });
-      });
+      const pos = await getCurrentCoordinates({ enableHighAccuracy: true, timeout: 10000 });
 
       const res = await api.post(`/posts/${id}/witness`, {
-        lat: position.coords.latitude,
-        lng: position.coords.longitude,
+        lat: pos.lat,
+        lng: pos.lng,
         note: witnessNote.trim(),
         status: 'confirmed',
       });
@@ -571,10 +566,8 @@ export default function PostDetail() {
       setWitnessNote('');
       toast.success(`Nearby witness confirmed (${res.data.witness.distanceMeters}m away).`);
     } catch (err) {
-      let message = err.response?.data?.error || 'Could not confirm witness status.';
-      if (err.code === 1) {
-        message = 'Location permission is required to confirm nearby.';
-      } else if (err.response?.status === 404 && String(message).includes('/witness')) {
+      let message = err.response?.data?.error || (err.code ? getLocationErrorMessage(err) : 'Could not confirm witness status.');
+      if (err.response?.status === 404 && String(message).includes('/witness')) {
         message = 'Witness API is not loaded yet. Restart the backend server and try again.';
       }
       toast.error(message);

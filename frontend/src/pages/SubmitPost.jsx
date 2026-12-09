@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useCivic } from '../context/CivicContext';
 import api from '../lib/api';
 import toast from 'react-hot-toast';
+import { getCurrentCoordinates, getLocationErrorMessage } from '../lib/location';
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import {
@@ -144,39 +145,28 @@ export default function SubmitPost() {
   const [loadingDuplicateDetails, setLoadingDuplicateDetails] = useState(false);
   const [resolvingDuplicate, setResolvingDuplicate] = useState(false);
 
-  const detectLocation = () => {
-    if (!navigator.geolocation) {
-      toast.error('Geolocation is not supported by your browser.');
-      return;
-    }
+  const detectLocation = async (manual = false) => {
     setDetectingLocation(true);
-    const options = {
-      enableHighAccuracy: true,
-      timeout: 10000,
-      maximumAge: 0
-    };
-    navigator.geolocation.getCurrentPosition(
-      pos => {
-        const c = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        setPosition(c);
-        setMapCenter([c.lat, c.lng]);
-        setDetectingLocation(false);
+    try {
+      const c = await getCurrentCoordinates({ enableHighAccuracy: true, timeout: 12000 });
+      setPosition({ lat: c.lat, lng: c.lng });
+      setMapCenter([c.lat, c.lng]);
+      setDetectingLocation(false);
+      if (manual) {
         toast.success('Location detected successfully!');
-      },
-      err => {
-        console.error('Geolocation error:', err);
-        setDetectingLocation(false);
-        toast.error(`Unable to retrieve location: ${err.message || 'Permission denied or timeout.'}`);
-      },
-      options
-    );
+      }
+    } catch (err) {
+      console.error('Geolocation error:', err);
+      setDetectingLocation(false);
+      toast.error(getLocationErrorMessage(err));
+    }
   };
 
   // Auto-detect location on mount — guarded against StrictMode double-fire
   useEffect(() => {
     if (hasDetectedRef.current) return; // already ran
     hasDetectedRef.current = true;
-    detectLocation();
+    detectLocation(false);
   }, []);
 
   // Reverse geocode when position changes
@@ -185,9 +175,11 @@ export default function SubmitPost() {
     api.get(`/contacts/by-location?lat=${position.lat}&lng=${position.lng}`)
       .then(res => {
         setAddressPreview(res.data.address || '');
-        setDistrictPreview(res.data.district || '');
+        setDistrictPreview(res.data.district && res.data.district !== 'Unknown' ? res.data.district : '');
       })
-      .catch(() => { });
+      .catch((err) => {
+        console.warn('Reverse geocode preview failed:', err?.message);
+      });
   }, [position]);
 
   // Compress image helper using HTML5 Canvas
@@ -974,7 +966,7 @@ export default function SubmitPost() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
           <button
             type="button"
-            onClick={detectLocation}
+            onClick={() => detectLocation(true)}
             disabled={detectingLocation}
             className="btn btn-secondary btn-sm"
             style={{

@@ -15,8 +15,64 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
 import * as ExpoLinking from 'expo-linking';
+import * as Location from 'expo-location';
 
 WebBrowser.maybeCompleteAuthSession();
+
+// Bridges navigator.geolocation inside Android/iOS WebView directly to native Expo Location
+const WEBVIEW_GEO_BRIDGE_JS = `
+(function() {
+  if (!window.ReactNativeWebView || window.__civicGeoPatched) return;
+  window.__civicGeoPatched = true;
+  var pending = {};
+  var watchMap = {};
+  var nextId = 1;
+
+  window.__civicResolveGeo = function(reqId, position, error) {
+    var entry = pending[reqId];
+    if (!entry) return;
+    delete pending[reqId];
+    if (error) {
+      if (typeof entry.error === 'function') entry.error(error);
+    } else if (position && typeof entry.success === 'function') {
+      entry.success(position);
+    }
+  };
+
+  function requestNativeGeo(success, error, options) {
+    var reqId = nextId++;
+    pending[reqId] = { success: success, error: error };
+    var timeoutMs = (options && typeof options.timeout === 'number') ? options.timeout : 12000;
+    try {
+      window.ReactNativeWebView.postMessage(JSON.stringify({
+        type: 'GET_LOCATION',
+        reqId: reqId,
+        highAccuracy: Boolean(options && options.enableHighAccuracy),
+        timeout: timeoutMs
+      }));
+    } catch (e) {
+      delete pending[reqId];
+      if (typeof error === 'function') error({ code: 2, message: 'Location bridge failed' });
+    }
+  }
+
+  if (navigator && navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition = requestNativeGeo;
+    navigator.geolocation.watchPosition = function(success, error, options) {
+      var id = nextId++;
+      watchMap[id] = true;
+      requestNativeGeo(function(pos) {
+        if (watchMap[id] && typeof success === 'function') success(pos);
+      }, error, options);
+      return id;
+    };
+    navigator.geolocation.clearWatch = function(id) {
+      delete watchMap[id];
+    };
+  }
+})();
+true;
+`;
 
 /**
  * Configure your Web App URL:
@@ -165,16 +221,104 @@ function NativeMobileApp() {
     }
   };
 
+  const resolveWebViewGeo = (reqId, position, error) => {
+    if (!webViewRef.current) return;
+    webViewRef.current.injectJavaScript(
+      `window.__civicResolveGeo && window.__civicResolveGeo(${JSON.stringify(reqId)}, ${JSON.stringify(position)}, ${JSON.stringify(error)}); true;`
+    );
+  };
+
+  const handleNativeLocationRequest = async (reqId, highAccuracy, timeoutMs = 12000) => {
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        resolveWebViewGeo(reqId, null, {
+          code: 1,
+          message: 'Location permission denied. Please grant Location access in Expo Go / Settings.',
+        });
+        return;
+      }
+
+      const withTimeout = (promise, ms) =>
+        Promise.race([
+          promise,
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('GPS fix timed out')), ms)
+          ),
+        ]);
+
+      let loc = null;
+      const clampedTimeout = Math.min(Math.max(Number(timeoutMs) || 10000, 4000), 15000);
+
+      try {
+        loc = await withTimeout(
+          Location.getCurrentPositionAsync({
+            accuracy: highAccuracy ? Location.Accuracy.High : Location.Accuracy.Balanced,
+          }),
+          clampedTimeout
+        );
+      } catch {
+        // Fallback 1: Balanced network/WiFi location
+        try {
+          loc = await withTimeout(
+            Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+            6000
+          );
+        } catch {
+          // Fallback 2: Cached last known coordinates
+          loc = await Location.getLastKnownPositionAsync();
+        }
+      }
+
+      if (!loc?.coords) {
+        resolveWebViewGeo(reqId, null, {
+          code: 2,
+          message: 'Location unavailable. Please make sure device GPS / Location is turned on.',
+        });
+        return;
+      }
+
+      resolveWebViewGeo(
+        reqId,
+        {
+          coords: {
+            latitude: loc.coords.latitude,
+            longitude: loc.coords.longitude,
+            accuracy: loc.coords.accuracy ?? 25,
+            altitude: loc.coords.altitude ?? null,
+            altitudeAccuracy: loc.coords.altitudeAccuracy ?? null,
+            heading: loc.coords.heading ?? null,
+            speed: loc.coords.speed ?? null,
+          },
+          timestamp: loc.timestamp || Date.now(),
+        },
+        null
+      );
+    } catch (err) {
+      console.warn('Native GPS error:', err);
+      resolveWebViewGeo(reqId, null, {
+        code: 2,
+        message: err?.message || 'Unable to retrieve device GPS coordinates.',
+      });
+    }
+  };
+
   const handleWebViewMessage = (event) => {
     try {
       const payload = JSON.parse(event?.nativeEvent?.data || '{}');
       if (payload?.type === 'GOOGLE_LOGIN') {
         launchGoogleAuth();
+      } else if (payload?.type === 'GET_LOCATION' && payload?.reqId != null) {
+        handleNativeLocationRequest(payload.reqId, payload.highAccuracy, payload.timeout);
       }
     } catch {}
   };
 
   useEffect(() => {
+    Location.requestForegroundPermissionsAsync().catch((err) =>
+      console.warn('Expo location permission request failed:', err)
+    );
+
     if (Platform.OS !== 'android') return;
 
     // Request Camera & Location permissions so GPS geotagging and live camera work in WebView
@@ -291,6 +435,7 @@ function NativeMobileApp() {
         ref={webViewRef}
         source={{ uri: WEB_APP_URL }}
         originWhitelist={['*']}
+        injectedJavaScriptBeforeContentLoaded={WEBVIEW_GEO_BRIDGE_JS}
         style={nativeStyles.webview}
         javaScriptEnabled={true}
         domStorageEnabled={true}
