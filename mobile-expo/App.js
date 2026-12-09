@@ -143,14 +143,14 @@ function NativeMobileApp() {
     try {
       const redirectUrl = ExpoLinking.createURL('auth');
       const baseOrigin = new URL(WEB_APP_URL).origin;
-      const authUrl = `${baseOrigin}/mobile-auth?mode=browser&redirect_uri=${encodeURIComponent(redirectUrl)}`;
+      const authUrl = `${baseOrigin}/?mobile_auth=browser&redirect_uri=${encodeURIComponent(redirectUrl)}`;
       const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUrl);
 
       if (result.type === 'success' && result.url) {
         const match = result.url.match(/[?&]ticket=([^&]+)/);
         const ticket = match ? decodeURIComponent(match[1]) : null;
         if (ticket && webViewRef.current) {
-          const targetUrl = `${baseOrigin}/mobile-auth?ticket=${encodeURIComponent(ticket)}`;
+          const targetUrl = `${baseOrigin}/?mobile_ticket=${encodeURIComponent(ticket)}`;
           webViewRef.current.injectJavaScript(
             `window.location.href = ${JSON.stringify(targetUrl)}; true;`
           );

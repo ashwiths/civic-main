@@ -23,8 +23,11 @@ export default function MobileAuth() {
   const [statusMsg, setStatusMsg] = useState('Preparing secure sign-in...');
   const [errorMsg, setErrorMsg] = useState('');
 
-  const ticket = searchParams.get('ticket') || searchParams.get('__clerk_ticket');
-  const mode = searchParams.get('mode');
+  const ticket =
+    searchParams.get('mobile_ticket') ||
+    searchParams.get('ticket') ||
+    searchParams.get('__clerk_ticket');
+  const mode = searchParams.get('mobile_auth') || searchParams.get('mode');
   const redirectUri = getSafeRedirectUri(searchParams.get('redirect_uri'));
 
   // 1. Inside WebView: consume the single-use ticket issued from Chrome Custom Tab
@@ -67,7 +70,7 @@ export default function MobileAuth() {
     };
   }, [ticket, isLoaded, isSignedIn, signIn, navigate]);
 
-  // 2. Inside Chrome Custom Tab (mode=browser): once signed in, mint ticket & return to app
+  // 2. Inside Chrome Custom Tab (mobile_auth=browser): once signed in, mint ticket & return to app
   useEffect(() => {
     if (ticket || mode !== 'browser') return;
     if (!isLoaded || !isSignedIn) return;
@@ -111,10 +114,10 @@ export default function MobileAuth() {
           <p className="text-sm font-bold text-rose-400">Sign-In Handoff Failed</p>
           <p className="text-xs text-[var(--text-secondary)]">{errorMsg}</p>
           <button
-            onClick={() => navigate('/sign-in', { replace: true })}
+            onClick={() => navigate('/', { replace: true })}
             className="w-full py-2.5 px-4 rounded-xl bg-[var(--teal-500)] text-white text-xs font-bold cursor-pointer border-none"
           >
-            Back to Sign In
+            Back to Home
           </button>
         </div>
       </div>
@@ -130,7 +133,7 @@ export default function MobileAuth() {
     );
   }
 
-  // Signed-out in Chrome Custom Tab: render Clerk SignIn with native Google OAuth enabled
+  // Signed-out in Chrome Custom Tab: keep everything on root `/` with query params so it never 404s
   const currentCallbackUrl = `${window.location.pathname}${window.location.search}`;
   return (
     <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 py-8 gap-3">
@@ -140,7 +143,6 @@ export default function MobileAuth() {
       <SignIn
         routing="hash"
         oauthFlow="redirect"
-        signUpUrl="/sign-up"
         fallbackRedirectUrl={currentCallbackUrl}
         forceRedirectUrl={currentCallbackUrl}
       />

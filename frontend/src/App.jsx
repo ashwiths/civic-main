@@ -104,12 +104,20 @@ function ProtectedRoute({ children }) {
 }
 
 export default function App() {
+  const search = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const isMobileAuthFlow = Boolean(
+    search?.get('mobile_auth') || search?.get('mobile_ticket')
+  );
+
   return (
     <Router>
       <HardwareBackHandler />
       <CivicProvider>
         <Layout>
-          <Routes>
+          {isMobileAuthFlow ? (
+            <MobileAuth />
+          ) : (
+            <Routes>
             {/* Public Landing & Embedded Auth Routes */}
             <Route path="/" element={<Landing />} />
             <Route
@@ -151,7 +159,8 @@ export default function App() {
 
             {/* Catch-all Redirect */}
             <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+            </Routes>
+          )}
         </Layout>
       </CivicProvider>
     </Router>
