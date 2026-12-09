@@ -193,6 +193,40 @@ function NativeMobileApp() {
   const [canGoBack, setCanGoBack] = useState(false);
   const [webError, setWebError] = useState(null);
   const authInFlightRef = useRef(false);
+  const handledTicketsRef = useRef(new Set());
+
+  const consumeAuthRedirectUrl = (url) => {
+    if (!url) return false;
+    const match = url.match(/[?&]ticket=([^&]+)/);
+    const ticket = match ? decodeURIComponent(match[1]) : null;
+    if (!ticket || handledTicketsRef.current.has(ticket)) return false;
+
+    handledTicketsRef.current.add(ticket);
+    if (webViewRef.current) {
+      const baseOrigin = new URL(WEB_APP_URL).origin;
+      const targetUrl = `${baseOrigin}/?mobile_ticket=${encodeURIComponent(ticket)}`;
+      webViewRef.current.injectJavaScript(
+        `window.location.href = ${JSON.stringify(targetUrl)}; true;`
+      );
+      if (Platform.OS === 'ios') {
+        WebBrowser.dismissBrowser().catch(() => {});
+      }
+    }
+    return true;
+  };
+
+  useEffect(() => {
+    const sub = ExpoLinking.addEventListener('url', ({ url }) => {
+      consumeAuthRedirectUrl(url);
+    });
+    ExpoLinking.getInitialURL()
+      .then((url) => {
+        if (url) consumeAuthRedirectUrl(url);
+      })
+      .catch(() => {});
+
+    return () => sub.remove();
+  }, []);
 
   const launchGoogleAuth = async () => {
     if (authInFlightRef.current) return;
@@ -204,14 +238,7 @@ function NativeMobileApp() {
       const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUrl);
 
       if (result.type === 'success' && result.url) {
-        const match = result.url.match(/[?&]ticket=([^&]+)/);
-        const ticket = match ? decodeURIComponent(match[1]) : null;
-        if (ticket && webViewRef.current) {
-          const targetUrl = `${baseOrigin}/?mobile_ticket=${encodeURIComponent(ticket)}`;
-          webViewRef.current.injectJavaScript(
-            `window.location.href = ${JSON.stringify(targetUrl)}; true;`
-          );
-        }
+        consumeAuthRedirectUrl(result.url);
       }
     } catch (err) {
       console.warn('Mobile Google auth handoff failed:', err);
