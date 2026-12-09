@@ -31,7 +31,7 @@ export default function Layout({ children }) {
   }, [readingGuide, readingMask]);
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden flex flex-col lg:flex-row bg-[var(--bg-base)] text-[var(--text-primary)] transition-colors duration-200">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col lg:flex-row bg-[var(--bg-base)] text-[var(--text-primary)] transition-colors duration-200">
 
       {/* Multi-layered ambient gradient orbs */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden max-w-full" aria-hidden="true">
@@ -81,7 +81,7 @@ export default function Layout({ children }) {
       {location.pathname !== '/' && <Navbar role={isSignedIn ? role : null} />}
 
       {/* Main Content Layout Container */}
-      <div className={`flex-1 flex flex-col min-h-screen w-full max-w-full overflow-x-hidden ${
+      <div className={`flex-1 flex flex-col min-h-screen w-full max-w-full overflow-x-clip ${
         location.pathname === '/' 
           ? '' 
           : `lg:pl-[64px] ${hideMobileBottomNav ? 'pb-[env(safe-area-inset-bottom,0px)]' : 'pb-[calc(60px+env(safe-area-inset-bottom,0px))] lg:pb-0'}`

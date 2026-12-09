@@ -917,7 +917,7 @@ export default function StrikeRooms() {
   );
 
   return (
-    <div className={`${activeRoom ? 'h-[calc(100vh-3.5rem)]' : 'h-[calc(100vh-7.25rem)]'} lg:h-screen flex flex-col lg:flex-row gap-0 overflow-hidden relative`}>
+    <div className={`${activeRoom ? 'h-[calc(100dvh-3.5rem)]' : 'h-[calc(100dvh-7.25rem)]'} lg:h-screen flex flex-col lg:flex-row gap-0 overflow-hidden relative`}>
 
       {/* ———— SIDEBAR ———— */}
       <div className={`w-full lg:w-72 flex flex-col h-full overflow-hidden border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] ${activeRoom ? 'hidden lg:flex' : 'flex'}`}>

@@ -210,15 +210,17 @@ html[data-big-cursor="true"] * {
   html,
   body,
   #root {
-    max-width: 100vw;
-    overflow-x: hidden;
+    max-width: 100%;
     width: 100%;
+    overflow-x: clip;
+    height: auto;
+    min-height: 100%;
   }
 
   html {
     scroll-behavior: smooth;
-    overscroll-behavior: none;
-    overscroll-behavior-y: none;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
   body {
@@ -227,9 +229,11 @@ html[data-big-cursor="true"] * {
     font-family: var(--font-sans);
     font-size: 14px;
     line-height: 1.6;
-    overflow-x: hidden;
-    overscroll-behavior: none;
-    overscroll-behavior-y: none;
+    overflow-x: clip;
+    overflow-y: visible;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;

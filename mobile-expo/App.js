@@ -225,7 +225,9 @@ function NativeMobileApp() {
         startInLoadingState={true}
         allowsBackForwardNavigationGestures={true}
         pullToRefreshEnabled={false}
-        overScrollMode="never"
+        overScrollMode="content"
+        nestedScrollEnabled={true}
+        scrollEnabled={true}
         geolocationEnabled={true}
         allowFileAccess={true}
         allowsInlineMediaPlayback={true}
