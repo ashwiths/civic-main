@@ -15,6 +15,9 @@ import AnimatedCard from '../components/AnimatedCard';
 import { openExternalUrl } from '../lib/native';
 
 const oauthFlow = (typeof window !== 'undefined' && window.self !== window.top) ? 'popup' : 'redirect';
+const isAndroidWebView =
+  typeof navigator !== 'undefined' &&
+  (/; wv\)/i.test(navigator.userAgent) || Boolean(window.ReactNativeWebView));
 
 const FEATURES = [
   {
@@ -218,11 +221,29 @@ export default function Landing() {
             </Link>
           </Show>
           <Show when="signed-out">
-              <SignInButton mode="modal" oauthFlow={oauthFlow}>
-                <button className="text-xs font-bold text-slate-700 dark:text-zinc-300 hover:text-[var(--teal-500)] dark:hover:text-white transition-colors cursor-pointer px-4 py-2 min-h-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200/60 dark:border-zinc-800 bg-white dark:bg-zinc-900/40">
+            {isAndroidWebView ? (
+              <>
+                <Link
+                  to="/sign-in"
+                  className="text-xs font-bold text-slate-700 dark:text-zinc-300 hover:text-[var(--teal-500)] dark:hover:text-white transition-colors px-4 py-2 min-h-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200/60 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 no-underline"
+                >
                   Sign In
-                </button>
-              </SignInButton>
+                </Link>
+                <Link
+                  to="/sign-in"
+                  className="text-xs font-bold text-white px-4 py-2 min-h-[44px] inline-flex items-center justify-center rounded-xl shadow-teal hover:scale-[1.02] active:scale-[0.98] transition-all no-underline"
+                  style={{ background: 'linear-gradient(135deg, var(--teal-500), var(--teal-600))' }}
+                >
+                  Onboard Now
+                </Link>
+              </>
+            ) : (
+              <>
+                <SignInButton mode="modal" oauthFlow={oauthFlow}>
+                  <button className="text-xs font-bold text-slate-700 dark:text-zinc-300 hover:text-[var(--teal-500)] dark:hover:text-white transition-colors cursor-pointer px-4 py-2 min-h-[44px] inline-flex items-center justify-center rounded-xl border border-slate-200/60 dark:border-zinc-800 bg-white dark:bg-zinc-900/40">
+                    Sign In
+                  </button>
+                </SignInButton>
                 <SignInButton mode="modal" oauthFlow={oauthFlow}>
                   <button
                     className="text-xs font-bold text-white px-4 py-2 min-h-[44px] inline-flex items-center justify-center rounded-xl shadow-teal cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all"
@@ -231,7 +252,9 @@ export default function Landing() {
                     Onboard Now
                   </button>
                 </SignInButton>
-              </Show>
+              </>
+            )}
+          </Show>
             </div>
           </header>
 
@@ -288,11 +311,17 @@ export default function Landing() {
                   </Link>
                 </Show>
                 <Show when="signed-out">
+                  {isAndroidWebView ? (
+                    <Link to="/sign-in" className="btn btn-primary px-6 py-3 text-sm rounded-xl font-bold flex items-center justify-center gap-2 shadow-teal hover:scale-[1.02] active:scale-[0.98] transition-all w-full sm:w-auto no-underline">
+                      Onboard & Get Started <ArrowRight size={15} />
+                    </Link>
+                  ) : (
                     <SignInButton mode="modal" oauthFlow={oauthFlow}>
                       <button className="btn btn-primary px-6 py-3 text-sm rounded-xl font-bold flex items-center justify-center gap-2 shadow-teal cursor-pointer hover:scale-[1.02] active:scale-[0.98] transition-all w-full sm:w-auto">
                         Onboard & Get Started <ArrowRight size={15} />
                       </button>
                     </SignInButton>
+                  )}
                 </Show>
 
                 <Link to="/map" className="btn btn-secondary px-6 py-3 text-sm rounded-xl font-bold flex items-center justify-center gap-2 border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-200 w-full sm:w-auto">

@@ -103,65 +103,72 @@ function ProtectedRoute({ children }) {
   );
 }
 
-export default function App() {
-  const search = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+function AppContent() {
+  const location = useLocation();
+  const search = new URLSearchParams(location.search);
   const isMobileAuthFlow = Boolean(
-    search?.get('mobile_auth') || search?.get('mobile_ticket')
+    search.get('mobile_auth') || search.get('mobile_ticket')
   );
 
+  return (
+    <Layout>
+      {isMobileAuthFlow ? (
+        <MobileAuth />
+      ) : (
+        <Routes>
+          {/* Public Landing & Embedded Auth Routes */}
+          <Route path="/" element={<Landing />} />
+          <Route
+            path="/sign-in/*"
+            element={
+              <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 py-8 gap-4">
+                <WebViewGoogleButton />
+                <SignIn routing="path" path="/sign-in" signUpUrl="/sign-up" oauthFlow={oauthFlow} fallbackRedirectUrl="/feed" />
+              </div>
+            }
+          />
+          <Route
+            path="/sign-up/*"
+            element={
+              <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 py-8 gap-4">
+                <WebViewGoogleButton />
+                <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" oauthFlow={oauthFlow} fallbackRedirectUrl="/feed" />
+              </div>
+            }
+          />
+          <Route path="/mobile-auth" element={<MobileAuth />} />
+
+          {/* Authenticated Feed & Incident Tracking */}
+          <Route path="/feed" element={<ProtectedRoute><Feed /></ProtectedRoute>} />
+          <Route path="/posts/:id" element={<ProtectedRoute><PostDetail /></ProtectedRoute>} />
+          <Route path="/submit" element={<ProtectedRoute><SubmitPost /></ProtectedRoute>} />
+
+          {/* GIS heat mapping */}
+          <Route path="/map" element={<ProtectedRoute><MapView /></ProtectedRoute>} />
+
+          {/* Ephemeral Realtime Chatrooms */}
+          <Route path="/chat" element={<ProtectedRoute><ChatRooms /></ProtectedRoute>} />
+
+          {/* Mobilization Strike Rooms */}
+          <Route path="/strikes" element={<ProtectedRoute><StrikeRooms /></ProtectedRoute>} />
+
+          {/* Private citizen logging */}
+          <Route path="/my-account" element={<ProtectedRoute><MyAccount /></ProtectedRoute>} />
+
+          {/* Catch-all Redirect */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      )}
+    </Layout>
+  );
+}
+
+export default function App() {
   return (
     <Router>
       <HardwareBackHandler />
       <CivicProvider>
-        <Layout>
-          {isMobileAuthFlow ? (
-            <MobileAuth />
-          ) : (
-            <Routes>
-            {/* Public Landing & Embedded Auth Routes */}
-            <Route path="/" element={<Landing />} />
-            <Route
-              path="/sign-in/*"
-              element={
-                <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 py-8 gap-4">
-                  <WebViewGoogleButton />
-                  <SignIn routing="path" path="/sign-in" signUpUrl="/sign-up" oauthFlow={oauthFlow} fallbackRedirectUrl="/feed" />
-                </div>
-              }
-            />
-            <Route
-              path="/sign-up/*"
-              element={
-                <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 py-8 gap-4">
-                  <WebViewGoogleButton />
-                  <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" oauthFlow={oauthFlow} fallbackRedirectUrl="/feed" />
-                </div>
-              }
-            />
-            <Route path="/mobile-auth" element={<MobileAuth />} />
-
-            {/* Authenticated Feed & Incident Tracking */}
-            <Route path="/feed" element={<ProtectedRoute><Feed /></ProtectedRoute>} />
-            <Route path="/posts/:id" element={<ProtectedRoute><PostDetail /></ProtectedRoute>} />
-            <Route path="/submit" element={<ProtectedRoute><SubmitPost /></ProtectedRoute>} />
-
-            {/* GIS heat mapping */}
-            <Route path="/map" element={<ProtectedRoute><MapView /></ProtectedRoute>} />
-
-            {/* Ephemeral Realtime Chatrooms */}
-            <Route path="/chat" element={<ProtectedRoute><ChatRooms /></ProtectedRoute>} />
-
-            {/* Mobilization Strike Rooms */}
-            <Route path="/strikes" element={<ProtectedRoute><StrikeRooms /></ProtectedRoute>} />
-
-            {/* Private citizen logging */}
-            <Route path="/my-account" element={<ProtectedRoute><MyAccount /></ProtectedRoute>} />
-
-            {/* Catch-all Redirect */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          )}
-        </Layout>
+        <AppContent />
       </CivicProvider>
     </Router>
   );

@@ -135,6 +135,7 @@ function NativeMobileApp() {
   const { WebView } = require('react-native-webview');
   const webViewRef = useRef(null);
   const [canGoBack, setCanGoBack] = useState(false);
+  const [webError, setWebError] = useState(null);
   const authInFlightRef = useRef(false);
 
   const launchGoogleAuth = async () => {
@@ -219,6 +220,10 @@ function NativeMobileApp() {
       return false;
     }
 
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      return true;
+    }
+
     try {
       const targetUrlObj = new URL(url);
       const baseUrlObj = new URL(WEB_APP_URL);
@@ -235,8 +240,15 @@ function NativeMobileApp() {
       }
 
       const isClerkAuth =
+        targetUrlObj.hostname.endsWith('.accounts.dev') ||
+        targetUrlObj.hostname.endsWith('.clerk.com') ||
+        targetUrlObj.hostname.endsWith('.clerk.services') ||
         targetUrlObj.hostname.includes('clerk.accounts.dev') ||
-        targetUrlObj.hostname.includes('clerk.com');
+        targetUrlObj.hostname.includes('clerk.com') ||
+        targetUrlObj.hostname.includes('challenges.cloudflare.com') ||
+        targetUrlObj.hostname.includes('hcaptcha.com') ||
+        targetUrlObj.hostname.includes('recaptcha.net') ||
+        targetUrlObj.hostname.includes('gstatic.com');
 
       if (!isSameHost && !isClerkAuth) {
         Linking.openURL(url).catch((err) =>
@@ -251,15 +263,39 @@ function NativeMobileApp() {
     return true;
   };
 
+  if (webError) {
+    return (
+      <SafeAreaView style={nativeStyles.container} edges={['top', 'bottom', 'left', 'right']}>
+        <StatusBar style="light" backgroundColor="#090d16" />
+        <View style={nativeStyles.errorContainer}>
+          <Text style={nativeStyles.errorTitle}>Unable to load CivicTN</Text>
+          <Text style={nativeStyles.errorMessage}>{webError}</Text>
+          <TouchableOpacity
+            style={nativeStyles.retryButton}
+            onPress={() => {
+              setWebError(null);
+              webViewRef.current?.reload();
+            }}
+          >
+            <Text style={nativeStyles.retryButtonText}>Retry Home Page</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView style={nativeStyles.container} edges={['top', 'bottom', 'left', 'right']}>
       <StatusBar style="light" backgroundColor="#090d16" />
       <WebView
         ref={webViewRef}
         source={{ uri: WEB_APP_URL }}
+        originWhitelist={['*']}
         style={nativeStyles.webview}
         javaScriptEnabled={true}
         domStorageEnabled={true}
+        thirdPartyCookiesEnabled={true}
+        sharedCookiesEnabled={true}
         startInLoadingState={true}
         allowsBackForwardNavigationGestures={true}
         pullToRefreshEnabled={false}
@@ -279,6 +315,10 @@ function NativeMobileApp() {
         )}
         onNavigationStateChange={(navState) => {
           setCanGoBack(navState.canGoBack);
+        }}
+        onError={(syntheticEvent) => {
+          const { nativeEvent } = syntheticEvent;
+          setWebError(nativeEvent?.description || 'Network error while loading page.');
         }}
         onMessage={handleWebViewMessage}
         onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
@@ -490,5 +530,35 @@ const nativeStyles = StyleSheet.create({
     backgroundColor: '#090d16',
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  errorContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+  errorTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#f8fafc',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  errorMessage: {
+    fontSize: 13,
+    color: '#94a3b8',
+    textAlign: 'center',
+    marginBottom: 20,
+  },
+  retryButton: {
+    backgroundColor: '#6366f1',
+    borderRadius: 10,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+  },
+  retryButtonText: {
+    color: '#ffffff',
+    fontSize: 14,
+    fontWeight: '700',
   },
 });
