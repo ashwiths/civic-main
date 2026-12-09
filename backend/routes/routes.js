@@ -61,6 +61,20 @@ router.get('/auth/me', authLimiter, requireAuth, attachUser, asyncHandler(async 
   });
 }));
 
+// Generate a short-lived single-use Clerk sign-in ticket for mobile WebView handoff
+router.post('/auth/mobile-ticket', authLimiter, requireAuth, asyncHandler(async (req, res) => {
+  const { getAuth, clerkClient } = require('@clerk/express');
+  const { userId } = getAuth(req);
+  if (!userId) {
+    return res.status(401).json({ error: 'Authentication required' });
+  }
+  const signInToken = await clerkClient.signInTokens.createSignInToken({
+    userId,
+    expiresInSeconds: 120,
+  });
+  res.json({ token: signInToken.token });
+}));
+
 // Update user profile (district, displayName, email, phoneNumber, age, aadhaarNumber)
 router.patch('/auth/profile', authLimiter, requireAuth, attachUser, asyncHandler(async (req, res) => {
   const { district, displayName, email, phoneNumber, age, aadhaarNumber } = req.body;

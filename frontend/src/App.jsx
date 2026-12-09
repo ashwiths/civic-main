@@ -10,6 +10,7 @@ import MapView from './pages/MapView';
 import ChatRooms from './pages/ChatRooms';
 import StrikeRooms from './pages/StrikeRooms';
 import MyAccount from './pages/MyAccount';
+import MobileAuth from './pages/MobileAuth';
 import { SignIn, SignUp, Show } from '@clerk/react';
 import { registerHardwareBackButton } from './lib/native';
 
@@ -18,6 +19,30 @@ const isAndroidWebView =
   typeof navigator !== 'undefined' &&
   (/; wv\)/i.test(navigator.userAgent) || Boolean(window.ReactNativeWebView));
 const oauthFlow = isInIframe ? 'popup' : 'redirect';
+
+function WebViewGoogleButton() {
+  if (!isAndroidWebView) return null;
+
+  const handleGoogleBrowserLogin = () => {
+    window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'GOOGLE_LOGIN' }));
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleGoogleBrowserLogin}
+      className="w-full max-w-md flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl bg-white text-slate-900 font-bold text-sm border border-slate-200 shadow-md hover:bg-slate-50 active:scale-[0.99] transition-all cursor-pointer"
+    >
+      <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z" />
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z" />
+        <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z" />
+        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z" />
+      </svg>
+      <span>Continue with Google (Secure Browser)</span>
+    </button>
+  );
+}
 
 function HardwareBackHandler() {
   const navigate = useNavigate();
@@ -57,11 +82,7 @@ function ProtectedRoute({ children }) {
       <Show when="signed-in">{children}</Show>
       <Show when="signed-out">
         <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 py-8 gap-4">
-          {isAndroidWebView && (
-            <div className="w-full max-w-md rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-300 text-center">
-              Mobile App Tip: Use <strong>Email</strong> sign-in below (Google blocks login inside Android WebViews).
-            </div>
-          )}
+          <WebViewGoogleButton />
           <div className="w-full max-w-md flex flex-col items-center">
             <SignIn
               routing="hash"
@@ -95,11 +116,7 @@ export default function App() {
               path="/sign-in/*"
               element={
                 <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 py-8 gap-4">
-                  {isAndroidWebView && (
-                    <div className="w-full max-w-md rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-300 text-center">
-                      Mobile App Tip: Use <strong>Email</strong> sign-in below (Google blocks login inside Android WebViews).
-                    </div>
-                  )}
+                  <WebViewGoogleButton />
                   <SignIn routing="path" path="/sign-in" signUpUrl="/sign-up" oauthFlow={oauthFlow} fallbackRedirectUrl="/feed" />
                 </div>
               }
@@ -108,15 +125,12 @@ export default function App() {
               path="/sign-up/*"
               element={
                 <div className="min-h-[75vh] flex flex-col items-center justify-center px-4 py-8 gap-4">
-                  {isAndroidWebView && (
-                    <div className="w-full max-w-md rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-300 text-center">
-                      Mobile App Tip: Create an account with <strong>Email</strong> below (Google blocks login inside Android WebViews).
-                    </div>
-                  )}
+                  <WebViewGoogleButton />
                   <SignUp routing="path" path="/sign-up" signInUrl="/sign-in" oauthFlow={oauthFlow} fallbackRedirectUrl="/feed" />
                 </div>
               }
             />
+            <Route path="/mobile-auth" element={<MobileAuth />} />
 
             {/* Authenticated Feed & Incident Tracking */}
             <Route path="/feed" element={<ProtectedRoute><Feed /></ProtectedRoute>} />

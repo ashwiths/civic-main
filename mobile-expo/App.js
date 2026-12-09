@@ -13,6 +13,10 @@ import {
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
+import * as WebBrowser from 'expo-web-browser';
+import * as ExpoLinking from 'expo-linking';
+
+WebBrowser.maybeCompleteAuthSession();
 
 /**
  * Configure your Web App URL:
@@ -131,6 +135,43 @@ function NativeMobileApp() {
   const { WebView } = require('react-native-webview');
   const webViewRef = useRef(null);
   const [canGoBack, setCanGoBack] = useState(false);
+  const authInFlightRef = useRef(false);
+
+  const launchGoogleAuth = async () => {
+    if (authInFlightRef.current) return;
+    authInFlightRef.current = true;
+    try {
+      const redirectUrl = ExpoLinking.createURL('auth');
+      const baseOrigin = new URL(WEB_APP_URL).origin;
+      const authUrl = `${baseOrigin}/mobile-auth?mode=browser&redirect_uri=${encodeURIComponent(redirectUrl)}`;
+      const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUrl);
+
+      if (result.type === 'success' && result.url) {
+        const match = result.url.match(/[?&]ticket=([^&]+)/);
+        const ticket = match ? decodeURIComponent(match[1]) : null;
+        if (ticket && webViewRef.current) {
+          const targetUrl = `${baseOrigin}/mobile-auth?ticket=${encodeURIComponent(ticket)}`;
+          webViewRef.current.injectJavaScript(
+            `window.location.href = ${JSON.stringify(targetUrl)}; true;`
+          );
+        }
+      }
+    } catch (err) {
+      console.warn('Mobile Google auth handoff failed:', err);
+      Alert.alert('Sign-In Error', 'Could not complete Google Sign-In. Please try again or use Email login.');
+    } finally {
+      authInFlightRef.current = false;
+    }
+  };
+
+  const handleWebViewMessage = (event) => {
+    try {
+      const payload = JSON.parse(event?.nativeEvent?.data || '{}');
+      if (payload?.type === 'GOOGLE_LOGIN') {
+        launchGoogleAuth();
+      }
+    } catch {}
+  };
 
   useEffect(() => {
     if (Platform.OS !== 'android') return;
@@ -189,10 +230,7 @@ function NativeMobileApp() {
 
       const isGoogleOAuth = targetUrlObj.hostname.includes('accounts.google.com');
       if (isGoogleOAuth) {
-        Alert.alert(
-          'Use Email Sign-In',
-          'Google blocks sign-in inside Android WebViews. Please sign in or sign up using your Email address instead.'
-        );
+        launchGoogleAuth();
         return false;
       }
 
@@ -242,6 +280,7 @@ function NativeMobileApp() {
         onNavigationStateChange={(navState) => {
           setCanGoBack(navState.canGoBack);
         }}
+        onMessage={handleWebViewMessage}
         onShouldStartLoadWithRequest={handleShouldStartLoadWithRequest}
       />
     </SafeAreaView>
